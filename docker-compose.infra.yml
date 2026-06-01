@@ -1,0 +1,31 @@
+version: '3.8'
+
+services:
+  # Banco de Dados com extensão pgvector instalada
+  postgres:
+    image: ankane/pgvector:v0.5.0
+    container_name: trainify-postgres
+    environment:
+      POSTGRES_USER: trainify
+      POSTGRES_PASSWORD: trainify123
+      POSTGRES_DB: trainify_db
+    ports:
+      - "5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    restart: unless-stopped
+
+  # Redis para o Cache e Celery Message Broker
+  redis:
+    image: redis:7-alpine
+    container_name: trainify-redis
+    ports:
+      - "6379:6379"
+    volumes:
+      - redisdata:/data
+    command: redis-server --appendonly yes
+    restart: unless-stopped
+
+volumes:
+  pgdata:
+  redisdata:

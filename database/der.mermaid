@@ -1,0 +1,29 @@
+erDiagram
+    TENANTS ||--o{ USERS : has
+    TENANTS ||--o{ COURSES : owns
+
+    USERS ||--o{ ENROLLMENTS : has
+    USERS ||--o{ CERTIFICATIONS : earns
+    USERS ||--o{ COURSES : teaches
+    USERS ||--o{ NOTIFICATIONS : receives
+    
+    COURSES ||--o{ MODULES : contains
+    COURSES ||--o{ ENROLLMENTS : has
+    COURSES ||--o{ FORUM_THREADS : contains
+    COURSES ||--o{ MEDIA_ASSETS : contains
+    
+    MODULES ||--o{ LESSONS : contains
+    LESSONS ||--o{ ASSESSMENTS : may_have
+    ASSESSMENTS ||--o{ ASSESSMENT_QUESTIONS : contains
+    ASSESSMENT_QUESTIONS ||--o{ ASSESSMENT_OPTIONS : has
+    
+    ENROLLMENTS ||--o{ LESSON_PROGRESS : tracks
+    ENROLLMENTS ||--o{ USER_ASSESSMENT_ANSWERS : submits
+    ASSESSMENT_QUESTIONS ||--o{ USER_ASSESSMENT_ANSWERS : answers
+    
+    FORUM_THREADS ||--o{ FORUM_POSTS : has
+    USERS ||--o{ FORUM_POSTS : writes
+    USERS ||--o{ FORUM_THREADS : creates
+    
+    AI_DOCUMENTS ||--o{ AI_EMBEDDINGS : chunks
+    COURSES ||--o{ AI_DOCUMENTS : references

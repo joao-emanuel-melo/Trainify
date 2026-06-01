@@ -1,0 +1,31 @@
+# Node.js
+node_modules/
+dist/
+build/
+.env
+.env.*
+!.env.example
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+venv/
+env/
+ENV/
+*.egg-info/
+.pytest_cache/
+
+# IDE / OS
+.vscode/
+.idea/
+.DS_Store
+
+# Service specific (just in case)
+ia-service/.venv/
+backend/.venv/
+backend/__pycache__/
+frontend/node_modules/
+frontend/dist/
+frontend/build/
