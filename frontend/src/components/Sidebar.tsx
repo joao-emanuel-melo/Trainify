@@ -9,6 +9,7 @@ import {
   Award,
   Users as UsersIcon,
   PlusCircle,
+  Activity,
 } from "lucide-react";
 import { cn } from "@/src/lib/utils";
 import { useLanguage } from "../contexts/LanguageContext";
@@ -34,27 +35,44 @@ export default function Sidebar({
   const navItems = [
     { id: "home", label: t("nav.home"), icon: LayoutDashboard },
     { id: "courses", label: t("nav.courses"), icon: BookOpen },
-    { id: "dashboards", label: t("nav.analytics"), icon: BarChart3 },
+    // FIX 1: Dashboards visível apenas para ADMIN e MANAGER
+    ...(user?.role === "ADMIN" || user?.role === "SUPER_ADMIN" || user?.role === "MANAGER"
+      ? [{ id: "dashboards", label: t("nav.analytics"), icon: BarChart3 }]
+      : []),
     { id: "certifications", label: t("nav.certifications"), icon: Award },
     { id: "assistant", label: t("nav.assistant") || "IA Assistant", icon: Bot },
   ];
 
-  if (user?.role === 'ADMIN' || user?.role === 'MANAGER') {
+  if (user?.role === "ADMIN" || user?.role === "SUPER_ADMIN" || user?.role === "MANAGER") {
     navItems.push({ id: "users", label: "Usuários", icon: UsersIcon });
   }
 
-  if (user?.role === 'ADMIN' || user?.role === 'INSTRUCTOR') {
-    navItems.push({ id: "courses/builder", label: "Criar Curso", icon: PlusCircle });
+  if (user?.role === "ADMIN" || user?.role === "SUPER_ADMIN") {
+    navItems.push({ id: "tenant-settings", label: "Empresa", icon: Settings });
+    navItems.push({ id: "audit-logs", label: "Auditoria", icon: Activity });
+  }
+
+  if (user?.role === "ADMIN" || user?.role === "SUPER_ADMIN" || user?.role === "INSTRUCTOR") {
+    navItems.push({
+      id: "courses/builder",
+      label: "Criar Curso",
+      icon: PlusCircle,
+    });
   }
 
   return (
     <nav
       className={cn(
         "fixed left-0 top-0 h-screen border-r border-outline-variant bg-surface-container-lowest z-40 flex flex-col font-display antialiased tracking-tight transition-all duration-300",
-        isCollapsed ? "w-[80px]" : "w-[260px]",
+        // No desktop (lg), a sidebar muda de tamanho.
+        // No mobile, se "isCollapsed" é true (fechada), esconde usando off-canvas (-translate-x-full).
+        // Se false, mostra.
+        isCollapsed
+          ? "-translate-x-full lg:translate-x-0 lg:w-[80px]"
+          : "translate-x-0 w-[260px]",
+        !isCollapsed && "shadow-2xl lg:shadow-none"
       )}
     >
-      {/* Logo area */}
       <div
         className={cn(
           "h-16 border-b border-outline-variant flex items-center",
@@ -88,7 +106,6 @@ export default function Sidebar({
         )}
       </div>
 
-      {/* Nav items */}
       <div className="flex-1 py-4 px-3 flex flex-col gap-1 overflow-y-auto">
         {navItems.map((item) => (
           <button
@@ -111,7 +128,6 @@ export default function Sidebar({
         ))}
       </div>
 
-      {/* Bottom section */}
       <div
         className={cn(
           "border-t border-outline-variant flex flex-col gap-2",

@@ -72,31 +72,33 @@ export const CourseDetail: React.FC = () => {
   }
 
   return (
-    <div className="max-w-4xl mx-auto space-y-8 p-8 animate-in fade-in duration-500">
-      <div className="bg-white dark:bg-slate-800 rounded-2xl p-8 shadow-sm border border-slate-200 dark:border-slate-700">
-        <h1 className="text-4xl font-bold text-slate-900 dark:text-white mb-4">{course.title}</h1>
-        <p className="text-lg text-slate-600 dark:text-slate-300 mb-8 leading-relaxed">
+    <div className="max-w-4xl mx-auto space-y-8 p-4 sm:p-8 animate-in fade-in duration-500">
+      <div className="bg-surface-container-lowest rounded-2xl p-6 sm:p-8 shadow-sm border border-outline-variant">
+        <h1 className="text-3xl sm:text-4xl font-display font-bold text-on-surface mb-4">{course.title}</h1>
+        <p className="text-base sm:text-lg text-on-surface-variant mb-8 leading-relaxed">
           {course.description}
         </p>
         
-        <div className="flex items-center gap-4 mb-8 p-4 bg-slate-50 dark:bg-slate-900/50 rounded-xl border border-slate-100 dark:border-slate-700">
-          <div className="w-12 h-12 rounded-full bg-primary/20 flex items-center justify-center text-primary font-bold overflow-hidden">
-            {course.instructor?.avatar ? (
-              <img src={course.instructor.avatar} alt="Instrutor" className="w-full h-full object-cover" />
-            ) : (
-               course.instructor?.name?.charAt(0) || 'I'
-            )}
-          </div>
-          <div>
-            <p className="text-sm text-slate-500">Instrutor</p>
-            <p className="font-medium text-slate-900 dark:text-white">{course.instructor?.name || 'Não informado'}</p>
+        <div className="flex flex-col sm:flex-row sm:items-center gap-4 mb-8 p-4 bg-surface-container rounded-xl border border-outline-variant/50">
+          <div className="flex items-center gap-4">
+            <div className="w-12 h-12 rounded-full bg-primary-container flex items-center justify-center text-white font-bold overflow-hidden shrink-0">
+              {course.instructor?.avatar ? (
+                <img src={course.instructor.avatar} alt="Instrutor" className="w-full h-full object-cover" />
+              ) : (
+                course.instructor?.name?.charAt(0) || 'I'
+              )}
+            </div>
+            <div>
+              <p className="text-sm text-on-surface-variant">Instrutor</p>
+              <p className="font-medium text-on-surface">{course.instructor?.name || 'Não informado'}</p>
+            </div>
           </div>
         </div>
 
         <button 
           onClick={handleEnroll}
           disabled={enrolling}
-          className="w-full md:w-auto px-8 py-4 bg-primary text-white font-bold rounded-xl hover:bg-primary/90 transition-all shadow-lg shadow-primary/25 disabled:opacity-50 flex items-center justify-center gap-2 text-lg"
+          className="w-full sm:w-auto px-8 py-4 bg-primary-container text-white font-bold rounded-xl hover:opacity-90 transition-all shadow-sm disabled:opacity-50 flex items-center justify-center gap-2 text-base sm:text-lg active:scale-95"
         >
           {enrolling ? <div className="animate-spin w-5 h-5 border-2 border-white border-t-transparent rounded-full" /> : <Play className="w-5 h-5 fill-current" />}
           Matricular-se Agora
@@ -104,36 +106,36 @@ export const CourseDetail: React.FC = () => {
       </div>
 
       <div className="space-y-6">
-        <h2 className="text-2xl font-bold text-slate-900 dark:text-white flex items-center gap-2">
+        <h2 className="text-2xl font-display font-bold text-on-surface flex items-center gap-2">
           <BookOpen className="w-6 h-6 text-primary" />
           Conteúdo do Curso
         </h2>
         
         <div className="space-y-4">
           {course.modules.map((mod, idx) => (
-            <div key={mod.id} className="bg-white dark:bg-slate-800 rounded-xl shadow-sm border border-slate-200 dark:border-slate-700 overflow-hidden">
-              <div className="p-4 bg-slate-50 dark:bg-slate-800/80 border-b border-slate-200 dark:border-slate-700 flex justify-between items-center cursor-pointer">
+            <div key={mod.id} className="bg-surface-container-lowest rounded-xl shadow-sm border border-outline-variant overflow-hidden">
+              <div className="p-4 bg-surface-container/50 border-b border-outline-variant flex justify-between items-center cursor-pointer hover:bg-surface-container transition-colors">
                 <div>
-                  <h3 className="font-bold text-slate-900 dark:text-white">Módulo {idx + 1}: {mod.title}</h3>
-                  {mod.description && <p className="text-sm text-slate-500 mt-1">{mod.description}</p>}
+                  <h3 className="font-bold text-on-surface">Módulo {idx + 1}: {mod.title}</h3>
+                  {mod.description && <p className="text-sm text-on-surface-variant mt-1">{mod.description}</p>}
                 </div>
-                <ChevronDown className="w-5 h-5 text-slate-400" />
+                <ChevronDown className="w-5 h-5 text-on-surface-variant shrink-0 ml-4" />
               </div>
-              <div className="divide-y divide-slate-100 dark:divide-slate-700">
+              <div className="divide-y divide-outline-variant/50">
                 {mod.lessons.map(less => (
-                  <div key={less.id} className="p-4 flex items-center gap-3 hover:bg-slate-50 dark:hover:bg-slate-800/50 transition-colors">
-                    {less.lessonType === 'VIDEO' ? <Video className="w-4 h-4 text-slate-400" /> : <FileText className="w-4 h-4 text-slate-400" />}
-                    <span className="text-slate-700 dark:text-slate-300 font-medium">{less.title}</span>
+                  <div key={less.id} className="p-4 flex items-center gap-3 hover:bg-surface-bright transition-colors">
+                    {less.lessonType === 'VIDEO' ? <Video className="w-4 h-4 text-on-surface-variant shrink-0" /> : <FileText className="w-4 h-4 text-on-surface-variant shrink-0" />}
+                    <span className="text-on-surface font-medium">{less.title}</span>
                   </div>
                 ))}
                 {mod.lessons.length === 0 && (
-                  <div className="p-4 text-slate-500 text-sm">Nenhuma lição cadastrada.</div>
+                  <div className="p-4 text-on-surface-variant text-sm">Nenhuma lição cadastrada.</div>
                 )}
               </div>
             </div>
           ))}
           {course.modules.length === 0 && (
-             <div className="text-center p-8 bg-slate-50 dark:bg-slate-800 rounded-xl text-slate-500">Nenhum módulo cadastrado.</div>
+             <div className="text-center p-8 bg-surface-container rounded-xl text-on-surface-variant">Nenhum módulo cadastrado.</div>
           )}
         </div>
       </div>

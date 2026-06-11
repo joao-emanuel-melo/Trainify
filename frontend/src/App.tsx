@@ -1,3 +1,5 @@
+import { useState, Suspense, lazy } from "react";
+import { cn } from "./lib/utils";
 import {
   Routes,
   Route,
@@ -9,26 +11,28 @@ import { motion, AnimatePresence } from "motion/react";
 import Sidebar from "./components/Sidebar";
 import TopBar from "./components/TopBar";
 import AuthRouter from "./components/AuthRouter";
-import Home from "./pages/Home";
-import Courses from "./pages/Courses";
-import CourseBuilder from "./pages/CourseBuilder";
-import CourseDetail from "./pages/CourseDetail";
-import Analytics from "./pages/Analytics";
-import IAAssistant from "./pages/IAAssistant";
-import Settings from "./pages/Settings";
-import Profile from "./pages/Profile";
-import Notifications from "./pages/Notifications";
-import CourseContent from "./pages/CourseContent";
-import CourseAssessment from "./pages/CourseAssessment";
-import Certifications from "./pages/Certifications";
-import Support from "./pages/Support";
-import Users from "./pages/Users";
-import LessonPlayer from "./pages/LessonPlayer";
-import Forum from "./pages/Forum";
+const Home = lazy(() => import("./pages/Home"));
+const Courses = lazy(() => import("./pages/Courses"));
+const CourseBuilder = lazy(() => import("./pages/CourseBuilder"));
+const CourseDetail = lazy(() => import("./pages/CourseDetail"));
+const Analytics = lazy(() => import("./pages/Analytics"));
+const IAAssistant = lazy(() => import("./pages/IAAssistant"));
+const Settings = lazy(() => import("./pages/Settings"));
+const Profile = lazy(() => import("./pages/Profile"));
+const Notifications = lazy(() => import("./pages/Notifications"));
+const CourseContent = lazy(() => import("./pages/CourseContent"));
+const CourseAssessment = lazy(() => import("./pages/CourseAssessment"));
+const Certifications = lazy(() => import("./pages/Certifications"));
+const Support = lazy(() => import("./pages/Support"));
+const Users = lazy(() => import("./pages/Users"));
+const LessonPlayer = lazy(() => import("./pages/LessonPlayer"));
+const Forum = lazy(() => import("./pages/Forum"));
+const TenantSettings = lazy(() => import("./pages/TenantSettings"));
+const AuditLogs = lazy(() => import("./pages/AuditLogs"));
 import { useAuthStore } from "./store/authStore";
 import { useThemeStore } from "./store/themeStore";
 import AIChatWidget from "./components/AIChatWidget";
-import { useState } from "react";
+
 
 function ProtectedRoute({
   children,
@@ -39,8 +43,11 @@ function ProtectedRoute({
 }) {
   const { isAuthenticated, user } = useAuthStore();
   if (!isAuthenticated) return <Navigate to="/login" replace />;
-  if (allowedRoles && user && !allowedRoles.includes(user.role))
-    return <Navigate to="/unauthorized" replace />;
+  if (allowedRoles && user) {
+    const isSuperAdmin = user.role === "SUPER_ADMIN";
+    const canAccess = allowedRoles.includes(user.role) || (isSuperAdmin && allowedRoles.includes("ADMIN"));
+    if (!canAccess) return <Navigate to="/unauthorized" replace />;
+  }
   return children;
 }
 
@@ -58,16 +65,29 @@ export default function App() {
   const activeTab = location.pathname.split("/")[1] || "home";
 
   return (
-    <div className="flex h-screen bg-surface-bright transition-colors duration-200 overflow-hidden">
+    <div className="flex h-screen w-full bg-surface-bright transition-colors duration-200 overflow-hidden relative">
+      {/* Overlay para mobile quando a sidebar estiver expandida */}
+      {!isSidebarCollapsed && (
+        <div
+          className="fixed inset-0 bg-black/40 z-30 lg:hidden backdrop-blur-sm"
+          onClick={() => setIsSidebarCollapsed(true)}
+        />
+      )}
+
       <Sidebar
         activeTab={activeTab}
-        onTabChange={(tab) => navigate(`/${tab === "home" ? "" : tab}`)}
+        onTabChange={(tab) => {
+          navigate(`/${tab === "home" ? "" : tab}`);
+          if (window.innerWidth < 1024) setIsSidebarCollapsed(true);
+        }}
         isCollapsed={isSidebarCollapsed}
       />
 
       <div
-        className="flex-1 flex flex-col transition-all duration-300 overflow-hidden"
-        style={{ marginLeft: isSidebarCollapsed ? "80px" : "260px" }}
+        className={cn(
+          "flex flex-col transition-all duration-300 h-full w-full overflow-hidden",
+          isSidebarCollapsed ? "lg:pl-[80px]" : "lg:pl-[260px]"
+        )}
       >
         <TopBar
           onNotify={() => navigate("/notifications")}
@@ -80,168 +100,196 @@ export default function App() {
           toggleDarkMode={toggleDarkMode}
         />
 
-        <main className="flex-1 overflow-y-auto w-full">
-          <div className="px-8 py-8 max-w-[1440px] mx-auto">
+        <main className="flex-1 overflow-y-auto w-full relative flex flex-col">
+          <div className="p-4 sm:p-6 lg:p-8 w-full flex-1 flex flex-col">
             <AnimatePresence mode="wait">
               <motion.div
+                className="flex-1 flex flex-col w-full"
                 key={location.pathname}
                 initial={{ opacity: 0, y: 10 }}
                 animate={{ opacity: 1, y: 0 }}
                 exit={{ opacity: 0, y: -10 }}
                 transition={{ duration: 0.3 }}
               >
-                <Routes location={location} key={location.pathname}>
-                  <Route
-                    path="/"
-                    element={
-                      <ProtectedRoute>
-                        <Home />
-                      </ProtectedRoute>
-                    }
-                  />
-                  <Route path="/home" element={<Navigate to="/" replace />} />
+                <Suspense fallback={<div className="flex h-full items-center justify-center p-8"><div className="w-8 h-8 rounded-full bg-primary-container text-white flex items-center justify-center animate-pulse">...</div></div>}>
+                  <Routes location={location} key={location.pathname}>
+                    <Route
+                      path="/"
+                      element={
+                        <ProtectedRoute>
+                          <Home />
+                        </ProtectedRoute>
+                      }
+                    />
+                    <Route path="/home" element={<Navigate to="/" replace />} />
 
-                  <Route
-                    path="/courses"
-                    element={
-                      <ProtectedRoute>
-                        <Courses onSelectCourse={() => navigate("/content")} />
-                      </ProtectedRoute>
-                    }
-                  />
-                  <Route
-                    path="/courses/builder"
-                    element={
-                      <ProtectedRoute allowedRoles={['ADMIN', 'INSTRUCTOR']}>
-                        <CourseBuilder />
-                      </ProtectedRoute>
-                    }
-                  />
-                  <Route
-                    path="/courses/:id"
-                    element={
-                      <ProtectedRoute>
-                        <CourseDetail />
-                      </ProtectedRoute>
-                    }
-                  />
-                  <Route
-                    path="/content"
-                    element={
-                      <ProtectedRoute>
-                        <CourseContent
-                          onBack={() => navigate("/courses")}
-                          onAssessment={() => navigate("/assessment")}
-                        />
-                      </ProtectedRoute>
-                    }
-                  />
-                  <Route
-                    path="/courses/:id/learn"
-                    element={
-                      <ProtectedRoute>
-                        <LessonPlayer />
-                      </ProtectedRoute>
-                    }
-                  />
-                  <Route
-                    path="/courses/:id/forum"
-                    element={
-                      <ProtectedRoute>
-                        <Forum />
-                      </ProtectedRoute>
-                    }
-                  />
-                  <Route
-                    path="/assessment"
-                    element={
-                      <ProtectedRoute>
-                        <CourseAssessment onBack={() => navigate("/content")} />
-                      </ProtectedRoute>
-                    }
-                  />
+                    <Route
+                      path="/courses"
+                      element={
+                        <ProtectedRoute>
+                          <Courses onSelectCourse={() => navigate("/content")} />
+                        </ProtectedRoute>
+                      }
+                    />
+                    <Route
+                      path="/courses/builder"
+                      element={
+                        <ProtectedRoute allowedRoles={["ADMIN", "INSTRUCTOR"]}>
+                          <CourseBuilder />
+                        </ProtectedRoute>
+                      }
+                    />
+                    <Route
+                      path="/courses/builder/:id"
+                      element={
+                        <ProtectedRoute allowedRoles={["ADMIN", "INSTRUCTOR"]}>
+                          <CourseBuilder />
+                        </ProtectedRoute>
+                      }
+                    />
+                    <Route
+                      path="/courses/:id"
+                      element={
+                        <ProtectedRoute>
+                          <CourseDetail />
+                        </ProtectedRoute>
+                      }
+                    />
+                    <Route
+                      path="/content"
+                      element={
+                        <ProtectedRoute>
+                          <CourseContent
+                            onBack={() => navigate("/courses")}
+                            onAssessment={() => navigate("/assessment")}
+                          />
+                        </ProtectedRoute>
+                      }
+                    />
+                    <Route
+                      path="/courses/:id/learn"
+                      element={
+                        <ProtectedRoute>
+                          <LessonPlayer />
+                        </ProtectedRoute>
+                      }
+                    />
+                    <Route
+                      path="/courses/:id/forum"
+                      element={
+                        <ProtectedRoute>
+                          <Forum />
+                        </ProtectedRoute>
+                      }
+                    />
+                    <Route
+                      path="/lessons/:lessonId/assessment"
+                      element={
+                        <ProtectedRoute>
+                          <CourseAssessment onBack={() => navigate(-1)} />
+                        </ProtectedRoute>
+                      }
+                    />
 
-                  <Route
-                    path="/dashboards"
-                    element={
-                      <ProtectedRoute>
-                        <Analytics />
-                      </ProtectedRoute>
-                    }
-                  />
-                  <Route
-                    path="/certifications"
-                    element={
-                      <ProtectedRoute>
-                        <Certifications />
-                      </ProtectedRoute>
-                    }
-                  />
-                  <Route
-                    path="/assistant"
-                    element={
-                      <ProtectedRoute>
-                        <IAAssistant />
-                      </ProtectedRoute>
-                    }
-                  />
+                    <Route
+                      path="/dashboards"
+                      element={
+                        <ProtectedRoute allowedRoles={["ADMIN", "MANAGER"]}>
+                          <Analytics />
+                        </ProtectedRoute>
+                      }
+                    />
+                    <Route
+                      path="/certifications"
+                      element={
+                        <ProtectedRoute>
+                          <Certifications />
+                        </ProtectedRoute>
+                      }
+                    />
+                    <Route
+                      path="/assistant"
+                      element={
+                        <ProtectedRoute>
+                          <IAAssistant />
+                        </ProtectedRoute>
+                      }
+                    />
 
-                  <Route
-                    path="/users"
-                    element={
-                      <ProtectedRoute allowedRoles={['ADMIN', 'MANAGER']}>
-                        <Users />
-                      </ProtectedRoute>
-                    }
-                  />
+                    <Route
+                      path="/users"
+                      element={
+                        <ProtectedRoute allowedRoles={["ADMIN", "MANAGER"]}>
+                          <Users />
+                        </ProtectedRoute>
+                      }
+                    />
 
-                  <Route
-                    path="/settings"
-                    element={
-                      <ProtectedRoute>
-                        <Settings />
-                      </ProtectedRoute>
-                    }
-                  />
+                    <Route
+                      path="/tenant-settings"
+                      element={
+                        <ProtectedRoute allowedRoles={["ADMIN"]}>
+                          <TenantSettings />
+                        </ProtectedRoute>
+                      }
+                    />
+                    <Route
+                      path="/audit-logs"
+                      element={
+                        <ProtectedRoute allowedRoles={["ADMIN"]}>
+                          <AuditLogs />
+                        </ProtectedRoute>
+                      }
+                    />
 
-                  <Route
-                    path="/profile"
-                    element={
-                      <ProtectedRoute>
-                        <Profile />
-                      </ProtectedRoute>
-                    }
-                  />
+                    <Route
+                      path="/settings"
+                      element={
+                        <ProtectedRoute>
+                          <Settings />
+                        </ProtectedRoute>
+                      }
+                    />
 
-                  <Route
-                    path="/notifications"
-                    element={
-                      <ProtectedRoute>
-                        <Notifications />
-                      </ProtectedRoute>
-                    }
-                  />
-                  <Route
-                    path="/support"
-                    element={
-                      <ProtectedRoute>
-                        <Support />
-                      </ProtectedRoute>
-                    }
-                  />
+                    <Route
+                      path="/profile"
+                      element={
+                        <ProtectedRoute>
+                          <Profile />
+                        </ProtectedRoute>
+                      }
+                    />
 
-                  <Route
-                    path="/unauthorized"
-                    element={
-                      <div className="flex items-center justify-center h-full">
-                        <h1 className="text-2xl font-bold">
-                          Acesso Negado (403)
-                        </h1>
-                      </div>
-                    }
-                  />
-                  <Route path="*" element={<Navigate to="/" replace />} />
-                </Routes>
+                    <Route
+                      path="/notifications"
+                      element={
+                        <ProtectedRoute>
+                          <Notifications />
+                        </ProtectedRoute>
+                      }
+                    />
+                    <Route
+                      path="/support"
+                      element={
+                        <ProtectedRoute>
+                          <Support />
+                        </ProtectedRoute>
+                      }
+                    />
+
+                    <Route
+                      path="/unauthorized"
+                      element={
+                        <div className="flex items-center justify-center h-full">
+                          <h1 className="text-2xl font-bold">
+                            Acesso Negado (403)
+                          </h1>
+                        </div>
+                      }
+                    />
+                    <Route path="*" element={<Navigate to="/" replace />} />
+                  </Routes>
+                </Suspense>
               </motion.div>
             </AnimatePresence>
           </div>

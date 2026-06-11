@@ -26,7 +26,7 @@ export interface Metric {
   icon: string;
 }
 
-// Auth types
+// Tipos de Autenticação
 export interface AuthUser {
   id: string;
   name: string;

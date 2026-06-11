@@ -90,7 +90,7 @@ export default function CourseContent({
 
   return (
     <div className="h-full flex flex-col animate-in fade-in duration-500">
-      {/* Header */}
+      {/* Cabeçalho */}
       <div className="flex items-center justify-between py-4 border-b border-outline-variant mb-6">
         <div className="flex items-center gap-4">
           <button
@@ -127,9 +127,9 @@ export default function CourseContent({
       </div>
 
       <div className="flex-1 flex gap-8 overflow-hidden">
-        {/* Main Content */}
+        {/* Conteúdo Principal */}
         <div className="flex-1 flex flex-col space-y-6 overflow-y-auto pr-4">
-          {/* Video */}
+          {/* Vídeo */}
           <div className="aspect-video bg-inverse-surface rounded-2xl flex flex-col items-center justify-center relative overflow-hidden group shadow-2xl">
             <div className="absolute inset-0 bg-primary/20 opacity-0 group-hover:opacity-10 transition-opacity" />
             <div className="w-20 h-20 bg-white/10 backdrop-blur-md rounded-full flex items-center justify-center cursor-pointer hover:scale-110 transition-transform active:scale-95">
@@ -168,7 +168,7 @@ export default function CourseContent({
           </div>
         </div>
 
-        {/* Sidebar */}
+        {/* Barra Lateral */}
         <aside className="w-80 bg-surface-container-lowest border border-outline-variant rounded-2xl flex flex-col overflow-hidden shadow-sm">
           <div className="p-5 border-b border-outline-variant">
             <h3 className="font-display font-bold text-on-surface">

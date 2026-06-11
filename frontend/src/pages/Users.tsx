@@ -16,13 +16,16 @@ export const Users: React.FC = () => {
   const [users, setUsers] = useState<User[]>([]);
   const [loading, setLoading] = useState(true);
   const [searchTerm, setSearchTerm] = useState('');
-  const [isCreateModalOpen, setIsCreateModalOpen] = useState(false);
+  const [isModalOpen, setIsModalOpen] = useState(false);
+  const [isEditMode, setIsEditMode] = useState(false);
+  const [selectedUserId, setSelectedUserId] = useState<string | null>(null);
 
   // Form states
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [role, setRole] = useState('STUDENT');
+  const [isActive, setIsActive] = useState(true);
 
   const fetchUsers = async () => {
     try {
@@ -40,29 +43,63 @@ export const Users: React.FC = () => {
     fetchUsers();
   }, []);
 
-  const handleCreateUser = async (e: React.FormEvent) => {
+  const openCreateModal = () => {
+    setIsEditMode(false);
+    setSelectedUserId(null);
+    setName('');
+    setEmail('');
+    setPassword('');
+    setRole('STUDENT');
+    setIsActive(true);
+    setIsModalOpen(true);
+  };
+
+  const openEditModal = (user: User) => {
+    setIsEditMode(true);
+    setSelectedUserId(user.id);
+    setName(user.name);
+    setEmail(user.email);
+    setPassword(''); // leave blank on edit
+    setRole(user.role);
+    setIsActive(user.isActive);
+    setIsModalOpen(true);
+  };
+
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     try {
-      await api.post('/users', { name, email, password, role });
-      setIsCreateModalOpen(false);
-      setName('');
-      setEmail('');
-      setPassword('');
-      setRole('STUDENT');
+      if (isEditMode && selectedUserId) {
+        await api.put(`/users/${selectedUserId}`, { name, email, role, isActive });
+      } else {
+        await api.post('/users', { name, email, password, role });
+      }
+      setIsModalOpen(false);
       fetchUsers();
     } catch (err) {
-      console.error('Erro ao criar usuário', err);
-      alert('Erro ao criar usuário. O email já pode estar em uso.');
+      console.error('Erro ao salvar usuário', err);
+      alert('Erro ao salvar usuário. Verifique os dados e tente novamente.');
     }
   };
 
-  const handleToggleStatus = async (id: string, isActive: boolean, userRole: string, userName: string, userEmail: string) => {
+  const handleDeleteUser = async (id: string) => {
+    if (window.confirm('Tem certeza que deseja excluir este usuário?')) {
+      try {
+        await api.delete(`/users/${id}`);
+        fetchUsers();
+      } catch (err) {
+        console.error('Erro ao excluir usuário', err);
+        alert('Erro ao excluir usuário.');
+      }
+    }
+  };
+
+  const handleToggleStatus = async (user: User) => {
     try {
-      await api.put(`/users/${id}`, {
-        name: userName,
-        email: userEmail,
-        role: userRole,
-        isActive: !isActive
+      await api.put(`/users/${user.id}`, {
+        name: user.name,
+        email: user.email,
+        role: user.role,
+        isActive: !user.isActive
       });
       fetchUsers();
     } catch (err) {
@@ -91,7 +128,7 @@ export const Users: React.FC = () => {
           <p className="text-slate-500 mt-2">Administre os acessos e permissões da plataforma.</p>
         </div>
         <button 
-          onClick={() => setIsCreateModalOpen(true)}
+          onClick={openCreateModal}
           className="flex items-center gap-2 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors"
         >
           <Plus className="w-4 h-4" />
@@ -108,7 +145,7 @@ export const Users: React.FC = () => {
               placeholder="Buscar por nome ou email..." 
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
-              className="w-full pl-10 pr-4 py-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 focus:ring-2 focus:ring-blue-500 focus:border-transparent outline-none transition-all"
+              className="w-full pl-10 pr-4 py-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 focus:ring-2 focus:ring-blue-500 focus:border-transparent outline-none transition-all text-slate-900 dark:text-white"
             />
           </div>
         </div>
@@ -177,11 +214,25 @@ export const Users: React.FC = () => {
                     <td className="p-4">
                       <div className="flex justify-end gap-2">
                         <button 
-                          onClick={() => handleToggleStatus(user.id, user.isActive, user.role, user.name, user.email)}
-                          className="p-2 text-slate-400 hover:text-blue-600 dark:hover:text-blue-400 transition-colors rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800"
+                          onClick={() => handleToggleStatus(user)}
+                          className="p-2 text-slate-400 hover:text-green-600 dark:hover:text-green-400 transition-colors rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800"
                           title={user.isActive ? "Desativar usuário" : "Ativar usuário"}
                         >
                           {user.isActive ? <X className="w-4 h-4" /> : <Check className="w-4 h-4" />}
+                        </button>
+                        <button 
+                          onClick={() => openEditModal(user)}
+                          className="p-2 text-slate-400 hover:text-blue-600 dark:hover:text-blue-400 transition-colors rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800"
+                          title="Editar"
+                        >
+                          <Edit2 className="w-4 h-4" />
+                        </button>
+                        <button 
+                          onClick={() => handleDeleteUser(user.id)}
+                          className="p-2 text-slate-400 hover:text-red-600 dark:hover:text-red-400 transition-colors rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800"
+                          title="Excluir"
+                        >
+                          <Trash2 className="w-4 h-4" />
                         </button>
                       </div>
                     </td>
@@ -193,14 +244,16 @@ export const Users: React.FC = () => {
         </div>
       </div>
 
-      {isCreateModalOpen && (
+      {isModalOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 backdrop-blur-sm p-4">
           <div className="bg-white dark:bg-slate-800 rounded-2xl w-full max-w-md shadow-2xl overflow-hidden border border-slate-200 dark:border-slate-700 animate-in zoom-in-95 duration-200">
             <div className="p-6 border-b border-slate-200 dark:border-slate-700">
-              <h2 className="text-xl font-bold text-slate-900 dark:text-white">Criar Novo Usuário</h2>
+              <h2 className="text-xl font-bold text-slate-900 dark:text-white">
+                {isEditMode ? 'Editar Usuário' : 'Criar Novo Usuário'}
+              </h2>
             </div>
             
-            <form onSubmit={handleCreateUser} className="p-6 space-y-4">
+            <form onSubmit={handleSubmit} className="p-6 space-y-4">
               <div>
                 <label className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1">Nome Completo</label>
                 <input 
@@ -221,16 +274,20 @@ export const Users: React.FC = () => {
                   className="w-full px-4 py-2 rounded-lg border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-900 text-slate-900 dark:text-white focus:ring-2 focus:ring-blue-500 focus:border-transparent outline-none transition-all"
                 />
               </div>
-              <div>
-                <label className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1">Senha Provisória</label>
-                <input 
-                  type="password" 
-                  required
-                  value={password}
-                  onChange={(e) => setPassword(e.target.value)}
-                  className="w-full px-4 py-2 rounded-lg border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-900 text-slate-900 dark:text-white focus:ring-2 focus:ring-blue-500 focus:border-transparent outline-none transition-all"
-                />
-              </div>
+              
+              {!isEditMode && (
+                <div>
+                  <label className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1">Senha Inicial</label>
+                  <input 
+                    type="password" 
+                    required={!isEditMode}
+                    value={password}
+                    onChange={(e) => setPassword(e.target.value)}
+                    className="w-full px-4 py-2 rounded-lg border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-900 text-slate-900 dark:text-white focus:ring-2 focus:ring-blue-500 focus:border-transparent outline-none transition-all"
+                  />
+                </div>
+              )}
+
               <div>
                 <label className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1">Função (Role)</label>
                 <select 
@@ -245,10 +302,25 @@ export const Users: React.FC = () => {
                 </select>
               </div>
 
+              {isEditMode && (
+                <div className="flex items-center gap-2 pt-2">
+                  <input 
+                    type="checkbox"
+                    id="isActive"
+                    checked={isActive}
+                    onChange={(e) => setIsActive(e.target.checked)}
+                    className="w-4 h-4 rounded text-blue-600 focus:ring-blue-500"
+                  />
+                  <label htmlFor="isActive" className="text-sm font-medium text-slate-700 dark:text-slate-300">
+                    Usuário Ativo
+                  </label>
+                </div>
+              )}
+
               <div className="pt-4 flex justify-end gap-3">
                 <button 
                   type="button"
-                  onClick={() => setIsCreateModalOpen(false)}
+                  onClick={() => setIsModalOpen(false)}
                   className="px-4 py-2 rounded-lg font-medium text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors"
                 >
                   Cancelar
@@ -257,7 +329,7 @@ export const Users: React.FC = () => {
                   type="submit"
                   className="px-4 py-2 rounded-lg font-medium bg-blue-600 text-white hover:bg-blue-700 transition-colors"
                 >
-                  Salvar Usuário
+                  {isEditMode ? 'Salvar Alterações' : 'Criar Usuário'}
                 </button>
               </div>
             </form>
@@ -269,3 +341,4 @@ export const Users: React.FC = () => {
 };
 
 export default Users;
+

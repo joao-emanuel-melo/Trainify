@@ -1,3 +1,4 @@
+import { useState, useEffect } from "react";
 import {
   Award,
   Download,
@@ -22,44 +23,24 @@ interface Certificate {
 export default function Certifications() {
   const { t } = useLanguage();
 
-  const certificates: Certificate[] = [
-    {
-      id: "1",
-      title: t("cert.c1Title"),
-      date: t("cert.c1Date"),
-      issuer: t("cert.c1Issuer"),
-      skill: t("cert.skillLeadership"),
-      color: "bg-primary-container text-white",
-      score: 100,
-    },
-    {
-      id: "2",
-      title: t("cert.c2Title"),
-      date: t("cert.c2Date"),
-      issuer: t("cert.c2Issuer"),
-      skill: t("cert.skillTechnical"),
-      color: "bg-secondary-container text-secondary",
-      score: 95,
-    },
-    {
-      id: "3",
-      title: t("cert.c3Title"),
-      date: t("cert.c3Date"),
-      issuer: t("cert.c3Issuer"),
-      skill: t("cert.skillCommunication"),
-      color: "bg-tertiary-container text-on-tertiary-container",
-      score: 92,
-    },
-    {
-      id: "4",
-      title: t("cert.c4Title"),
-      date: t("cert.c4Date"),
-      issuer: t("cert.c4Issuer"),
-      skill: t("cert.skillCompliance"),
-      color: "bg-surface-container-highest text-on-surface",
-      score: 88,
-    },
-  ];
+  const [certificates, setCertificates] = useState<Certificate[]>([]);
+  
+  useEffect(() => {
+    import("../services/api").then(api => {
+      api.default.get('/certifications').then(res => {
+        const mapped = res.data.map((c: any) => ({
+          id: c.id,
+          title: c.courseTitle || "Curso sem Título",
+          date: c.issuedAt ? new Date(c.issuedAt).toLocaleDateString() : "",
+          issuer: "Trainify LMS",
+          skill: "Conhecimento Geral", // mock fallback
+          color: "bg-primary-container text-white",
+          score: c.score || 100,
+        }));
+        setCertificates(mapped);
+      }).catch(console.error);
+    });
+  }, []);
 
   return (
     <div className="space-y-8 animate-in fade-in duration-500 max-w-5xl mx-auto">
@@ -75,7 +56,7 @@ export default function Certifications() {
         </button>
       </div>
 
-      {/* Stats */}
+      {/* Estatísticas */}
       <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
         <div className="bg-surface-container-lowest border border-outline-variant rounded-2xl p-6 shadow-sm flex items-center gap-4">
           <div className="w-12 h-12 bg-primary-fixed rounded-full flex items-center justify-center text-primary">
@@ -86,7 +67,7 @@ export default function Certifications() {
               {t("cert.totalEarned")}
             </p>
             <p className="text-3xl font-display font-bold text-on-surface leading-tight">
-              12
+              {certificates.length}
             </p>
           </div>
         </div>
@@ -99,7 +80,7 @@ export default function Certifications() {
               {t("cert.hoursLogged")}
             </p>
             <p className="text-3xl font-display font-bold text-on-surface leading-tight">
-              142h
+              {certificates.length * 4}h
             </p>
           </div>
         </div>
@@ -112,13 +93,13 @@ export default function Certifications() {
               {t("cert.avgScore")}
             </p>
             <p className="text-3xl font-display font-bold text-on-surface leading-tight">
-              94%
+              {certificates.length > 0 ? Math.round(certificates.reduce((acc, c) => acc + c.score, 0) / certificates.length) : 0}%
             </p>
           </div>
         </div>
       </div>
 
-      {/* Grid */}
+      {/* Grade */}
       <h3 className="text-xl font-display font-bold mt-10">
         {t("cert.yourCredentials")}
       </h3>

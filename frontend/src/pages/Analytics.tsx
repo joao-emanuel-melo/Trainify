@@ -1,3 +1,4 @@
+import { useState, useEffect } from "react";
 import {
   AreaChart,
   Area,
@@ -44,10 +45,23 @@ export default function Analytics() {
     { name: t("analytics.softSkills"), value: 10 },
   ];
 
+  const [kpis, setKpis] = useState<{
+    totalUsers: number;
+    totalCourses: number;
+    activeEnrollments: number;
+    completedEnrollments: number;
+  } | null>(null);
+
+  useEffect(() => {
+    import("../services/api").then(api => {
+      api.default.get('/analytics/kpis').then(res => setKpis(res.data)).catch(console.error);
+    });
+  }, []);
+
   const stats = [
     {
       label: t("analytics.totalLearners"),
-      value: "12,450",
+      value: kpis ? kpis.totalUsers.toString() : "12,450",
       change: "+14.5%",
       isPositive: true,
       icon: Users,
@@ -55,8 +69,8 @@ export default function Analytics() {
       iconColor: "text-primary",
     },
     {
-      label: t("analytics.avgScore"),
-      value: "84.2%",
+      label: "Total Cursos", // fallback
+      value: kpis ? kpis.totalCourses.toString() : "84.2%",
       change: "+2.1%",
       isPositive: true,
       icon: Star,
@@ -64,8 +78,8 @@ export default function Analytics() {
       iconColor: "text-secondary",
     },
     {
-      label: t("analytics.avgTime"),
-      value: "14h 30m",
+      label: "Matrículas Ativas", // fallback
+      value: kpis ? kpis.activeEnrollments.toString() : "14h 30m",
       change: "-1.5h",
       isPositive: false,
       icon: Clock,
@@ -73,8 +87,8 @@ export default function Analytics() {
       iconColor: "text-on-surface-variant",
     },
     {
-      label: t("analytics.completionRate"),
-      value: "68%",
+      label: "Matrículas Concluídas", // fallback
+      value: kpis ? kpis.completedEnrollments.toString() : "68%",
       change: "+5.4%",
       isPositive: true,
       icon: ShieldCheck,
@@ -90,46 +104,40 @@ export default function Analytics() {
     { dept: t("analytics.deptHR"), value: 95 },
   ];
 
-  const learners = [
-    {
-      name: "Jane Doe",
-      initial: "JD",
-      course: t("analytics.courseReact"),
-      progress: 75,
-      score: 92,
-      status: t("analytics.statusInProgress"),
-      color: "bg-primary-fixed text-primary",
-    },
-    {
-      name: "Michael Smith",
-      initial: "MS",
-      course: t("analytics.courseSecurity"),
-      progress: 100,
-      score: 98,
-      status: t("analytics.statusCompleted"),
-      color: "bg-green-100 text-green-700",
-    },
-    {
-      name: "Alex Johnson",
-      initial: "AJ",
-      course: t("analytics.courseLeadership"),
-      progress: 10,
-      score: "--",
-      status: t("analytics.statusStarted"),
-      color: "bg-surface-container text-on-surface-variant",
-    },
-  ];
+  const [learners, setLearners] = useState<any[]>([]);
+
+  useEffect(() => {
+    import("../services/api").then(api => {
+      api.default.get('/analytics/kpis').then(res => setKpis(res.data)).catch(console.error);
+      
+      api.default.get('/enrollments/all').then(res => {
+         const fetchedLearners = res.data.map((enrollment: any) => {
+             const prog = enrollment.progressPercentage || 0;
+             return {
+                 name: enrollment.user?.name || "Usuário Desconhecido",
+                 initial: (enrollment.user?.name || "U").substring(0,2).toUpperCase(),
+                 course: enrollment.course?.title || "Curso Desconhecido",
+                 progress: prog,
+                 score: enrollment.score ? enrollment.score + "%" : "--",
+                 status: enrollment.status === 'COMPLETED' ? t("analytics.statusCompleted") : (prog > 0 ? t("analytics.statusInProgress") : t("analytics.statusStarted")),
+                 color: enrollment.status === 'COMPLETED' ? "bg-green-100 text-green-700" : (prog > 0 ? "bg-primary-fixed text-primary" : "bg-surface-container text-on-surface-variant"),
+             };
+         });
+         setLearners(fetchedLearners);
+      }).catch(console.error);
+    });
+  }, [t]);
 
   return (
     <div className="space-y-8 animate-in fade-in duration-500">
-      <div className="flex justify-between items-end">
+      <div className="flex flex-col sm:flex-row justify-between sm:items-end gap-4">
         <div className="space-y-1">
           <h1 className="text-3xl font-display font-bold text-on-surface">
             {t("analytics.title")}
           </h1>
           <p className="text-on-surface-variant">{t("analytics.subtitle")}</p>
         </div>
-        <div className="flex gap-4">
+        <div className="flex flex-wrap gap-4">
           <button className="px-5 py-2.5 rounded-lg border border-primary text-primary font-medium hover:bg-primary-fixed transition-colors flex items-center gap-2 active:translate-y-[1px]">
             <Download className="w-4 h-4" /> {t("analytics.exportReport")}
           </button>
@@ -139,7 +147,7 @@ export default function Analytics() {
         </div>
       </div>
 
-      {/* KPI Cards */}
+      {/* Cartões de KPI */}
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
         {stats.map((stat, idx) => (
           <div
@@ -185,7 +193,7 @@ export default function Analytics() {
         ))}
       </div>
 
-      {/* Charts */}
+      {/* Gráficos */}
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
         <div className="lg:col-span-2 bg-surface-container-lowest rounded-2xl border border-outline-variant p-6 flex flex-col shadow-sm">
           <div className="flex justify-between items-center mb-6">
@@ -305,7 +313,7 @@ export default function Analytics() {
         </div>
       </div>
 
-      {/* Bottom Section */}
+      {/* Seção Inferior */}
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 pb-8">
         <div className="bg-surface-container-lowest rounded-2xl border border-outline-variant p-6 shadow-sm flex flex-col">
           <h3 className="text-xl font-display font-bold mb-6">

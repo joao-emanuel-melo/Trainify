@@ -65,7 +65,7 @@ export default function AIChatWidget() {
             exit={{ opacity: 0, y: 20, scale: 0.95 }}
             className="fixed bottom-24 right-6 w-96 h-[500px] bg-white rounded-2xl shadow-2xl border border-border flex flex-col z-50 overflow-hidden"
           >
-            {/* Header */}
+            {/* Cabeçalho */}
             <div className="p-4 bg-primary text-white flex items-center justify-between">
               <div>
                 <h3 className="font-semibold">Assistente Trainify</h3>
@@ -100,7 +100,7 @@ export default function AIChatWidget() {
               <div ref={messagesEndRef} />
             </div>
 
-            {/* Input */}
+            {/* Entrada */}
             <div className="p-4 border-t border-border bg-white">
               <form onSubmit={(e) => { e.preventDefault(); handleSend(); }} className="flex gap-2">
                 <input

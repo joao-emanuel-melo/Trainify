@@ -39,7 +39,7 @@ export default function Support() {
 
   return (
     <div className="space-y-8 animate-in fade-in duration-500 max-w-5xl mx-auto pb-10">
-      {/* Hero */}
+      {/* Destaque Principal */}
       <div className="bg-primary-container rounded-3xl p-10 md:p-16 text-white text-center relative overflow-hidden shadow-md">
         <div className="absolute right-0 top-0 w-96 h-96 bg-primary-fixed rounded-full blur-3xl opacity-20 -translate-y-1/2 translate-x-1/3" />
         <div className="absolute left-0 bottom-0 w-64 h-64 bg-primary rounded-full blur-3xl opacity-50 translate-y-1/2 -translate-x-1/3" />
@@ -61,7 +61,7 @@ export default function Support() {
         </div>
       </div>
 
-      {/* Quick Help */}
+      {/* Ajuda Rápida */}
       <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
         {quickHelp.map((item, idx) => (
           <button
@@ -80,7 +80,7 @@ export default function Support() {
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-8 mt-10">
-        {/* Contact */}
+        {/* Contato */}
         <div className="space-y-6">
           <h3 className="text-2xl font-display font-bold">
             {t("support.contactTitle")}
@@ -119,7 +119,7 @@ export default function Support() {
           </div>
         </div>
 
-        {/* FAQs */}
+        {/* Perguntas Frequentes */}
         <div className="lg:col-span-2 space-y-6">
           <h3 className="text-2xl font-display font-bold flex items-center gap-2">
             <HelpCircle className="w-6 h-6 text-primary" />{" "}

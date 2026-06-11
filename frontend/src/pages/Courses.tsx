@@ -1,4 +1,4 @@
-import { useState, useMemo } from "react";
+import { useState, useMemo, useEffect } from "react";
 import { Clock, CheckCircle2, Play, BookOpenCheck } from "lucide-react";
 import { Course } from "../types";
 import { cn } from "../lib/utils";
@@ -19,57 +19,34 @@ export default function Courses({ onSelectCourse }: CoursesProps) {
     "Soft Skills": t("courses.filterSoftSkills"),
   };
 
-  const initialCourses: Course[] = useMemo(
-    () => [
-      {
-        id: "1",
-        title: t("courses.c1Title"),
-        description: t("courses.c1Desc"),
-        category: "Leadership",
-        duration: "4h 30m",
-        progress: 65,
-        status: "In Progress",
-        thumbnail:
-          "https://images.unsplash.com/photo-1552664730-d307ca884978?auto=format&fit=crop&q=80&w=800",
-      },
-      {
-        id: "2",
-        title: t("courses.c2Title"),
-        description: t("courses.c2Desc"),
-        category: "Technical",
-        duration: "12h 00m",
-        progress: 0,
-        status: "Not Started",
-        thumbnail:
-          "https://images.unsplash.com/photo-1460925895917-afdab827c52f?auto=format&fit=crop&q=80&w=800",
-      },
-      {
-        id: "3",
-        title: t("courses.c3Title"),
-        description: t("courses.c3Desc"),
-        category: "Soft Skills",
-        duration: "2h 15m",
-        progress: 100,
-        status: "Completed",
-        thumbnail:
-          "https://images.unsplash.com/photo-1573497019940-1c28c88b4f3e?auto=format&fit=crop&q=80&w=800",
-      },
-      {
-        id: "4",
-        title: t("courses.c4Title"),
-        description: t("courses.c4Desc"),
-        category: "Leadership",
-        duration: "3h 45m",
-        progress: 30,
-        status: "In Progress",
-        thumbnail:
-          "https://images.unsplash.com/photo-1522071820081-009f0129c71c?auto=format&fit=crop&q=80&w=800",
-      },
-    ],
-    [language],
-  );
+  const [courses, setCourses] = useState<Course[]>([]);
+  const [loading, setLoading] = useState(true);
 
-  const translatedCourses = initialCourses.map((course) => ({
+  useEffect(() => {
+    const fetchCourses = async () => {
+      try {
+        const response = await import("../services/api").then(m => m.default.get("/courses"));
+        const data = response.data.map((c: any) => ({
+          id: c.id,
+          title: c.title,
+          description: c.description,
+          category: "Leadership", // Default mock as backend doesn't have it
+          duration: "4h 00m",
+          progress: 0,
+          status: "Not Started",
+          thumbnail: "https://images.unsplash.com/photo-1552664730-d307ca884978?auto=format&fit=crop&q=80&w=800"
+        }));
+        setCourses(data);
+      } catch (error) {
+        console.error("Error fetching courses", error);
+      } finally {
+        setLoading(false);
+      }
+    };
+    fetchCourses();
+  }, []);
+
+  const translatedCourses = courses.map((course) => ({
     ...course,
     categoryLabel: categoriesMap[course.category] || course.category,
   }));

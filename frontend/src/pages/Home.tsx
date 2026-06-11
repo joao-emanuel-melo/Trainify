@@ -1,3 +1,4 @@
+import { useState, useEffect } from "react";
 import { ArrowRight, Clock, Trophy, Users, BadgeCheck } from "lucide-react";
 import { motion } from "motion/react";
 import { Course, Activity } from "../types";
@@ -9,64 +10,55 @@ export default function Home() {
   const { t } = useLanguage();
   const { user } = useAuthStore();
 
-  const featuredCourses: Course[] = [
-    {
-      id: "1",
-      title: t("home.course1Title"),
-      description: t("home.course1Desc"),
-      category: "Soft Skills",
-      duration: "2h 45m",
-      progress: 0,
-      status: "Not Started",
-      thumbnail:
-        "https://images.unsplash.com/photo-1552664730-d307ca884978?auto=format&fit=crop&q=80&w=600",
-    },
-    {
-      id: "2",
-      title: t("home.course2Title"),
-      description: t("home.course2Desc"),
-      category: "Technical",
-      duration: "1h 15m",
-      progress: 0,
-      status: "Not Started",
-      thumbnail:
-        "https://images.unsplash.com/photo-1460925895917-afdab827c52f?auto=format&fit=crop&q=80&w=600",
-    },
-  ];
+  const [featuredCourses, setFeaturedCourses] = useState<Course[]>([]);
+  const [recentActivities, setRecentActivities] = useState<Activity[]>([]);
+  const [loading, setLoading] = useState(true);
 
-  const recentActivities: Activity[] = [
-    {
-      id: "1",
-      user: t("home.act1User"),
-      action: t("home.act1Action"),
-      target: t("home.act1Target"),
-      time: t("home.act1Time"),
-      type: "certification",
-    },
-    {
-      id: "2",
-      user: t("home.act2User"),
-      action: t("home.act2Action"),
-      target: t("home.act2Target"),
-      time: t("home.act2Time"),
-      type: "assignment",
-    },
-    {
-      id: "3",
-      user: "Marcus Chen",
-      action: t("home.act3Action"),
-      target: t("home.act3Target"),
-      time: "Out 24",
-      type: "reply",
-    },
-  ];
+  useEffect(() => {
+    const loadHomeData = async () => {
+      try {
+        const { default: api } = await import("../services/api");
+        
+        // Fetch published courses for the feature section
+        const coursesRes = await api.get("/courses");
+        const coursesData = coursesRes.data.slice(0, 2).map((c: any) => ({
+          id: c.id,
+          title: c.title,
+          description: c.description || "",
+          category: "Course",
+          duration: "2h 00m",
+          progress: 0,
+          status: "Not Started",
+          thumbnail: c.thumbnailUrl || "https://images.unsplash.com/photo-1516321318423-f06f85e504b3?auto=format&fit=crop&q=80&w=600",
+        }));
+        setFeaturedCourses(coursesData);
+
+        // Fetch notifications as recent activity
+        const notifRes = await api.get("/notifications");
+        const acts = notifRes.data.slice(0, 4).map((n: any) => ({
+          id: n.id,
+          user: "Sistema",
+          action: n.title,
+          target: n.message,
+          time: new Date(n.createdAt).toLocaleDateString(),
+          type: n.type === "SYSTEM" ? "assignment" : "certification",
+        }));
+        setRecentActivities(acts);
+      } catch (err) {
+        console.error("Error loading home data", err);
+      } finally {
+        setLoading(false);
+      }
+    };
+    loadHomeData();
+  }, []);
 
   return (
     <div className="space-y-8 animate-in fade-in duration-500">
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
-        {/* Left Column */}
+        {/* Coluna Esquerda */}
         <div className="lg:col-span-8 space-y-6">
-          {/* Welcome Card */}
+          {/* Cartão de Boas-vindas */}
           <div className="bg-surface-container-lowest border border-outline-variant rounded-2xl p-8 relative overflow-hidden flex flex-col justify-between min-h-[280px] shadow-sm">
             <div className="absolute right-0 top-0 w-64 h-64 bg-primary-fixed rounded-full blur-3xl opacity-40 -translate-y-1/2 translate-x-1/3"></div>
             <div className="relative z-10 space-y-2">
@@ -106,7 +98,7 @@ export default function Home() {
             </div>
           </div>
 
-          {/* Featured Courses */}
+          {/* Cursos em Destaque */}
           <div className="space-y-4">
             <div className="flex justify-between items-center">
               <h3 className="text-2xl font-display font-bold text-on-surface">
@@ -153,38 +145,42 @@ export default function Home() {
           </div>
         </div>
 
-        {/* Right Column */}
+        {/* Coluna Direita */}
         <div className="lg:col-span-4 space-y-6">
-          {/* Quick Metrics */}
-          <div className="grid grid-cols-2 gap-4">
-            <div className="bg-surface-container-lowest border border-outline-variant rounded-2xl p-5 shadow-sm">
-              <div className="flex items-center gap-2 mb-2 text-on-surface-variant">
-                <Users className="w-5 h-5" />
-                <span className="text-sm font-medium">{t("home.active")}</span>
+          {/* FIX 3: Métricas de equipe visíveis apenas para ADMIN e MANAGER */}
+          {(user?.role === "ADMIN" || user?.role === "MANAGER") && (
+            <div className="grid grid-cols-2 gap-4">
+              <div className="bg-surface-container-lowest border border-outline-variant rounded-2xl p-5 shadow-sm">
+                <div className="flex items-center gap-2 mb-2 text-on-surface-variant">
+                  <Users className="w-5 h-5" />
+                  <span className="text-sm font-medium">
+                    {t("home.active")}
+                  </span>
+                </div>
+                <div className="text-3xl font-display font-bold">3,492</div>
+                <div className="text-xs text-primary font-medium mt-1 flex items-center gap-1">
+                  +12%{" "}
+                  <span className="text-on-surface-variant font-normal">
+                    {t("home.thisMonth")}
+                  </span>
+                </div>
               </div>
-              <div className="text-3xl font-display font-bold">3,492</div>
-              <div className="text-xs text-primary font-medium mt-1 flex items-center gap-1">
-                +12%{" "}
-                <span className="text-on-surface-variant font-normal">
-                  {t("home.thisMonth")}
-                </span>
+              <div className="bg-surface-container-lowest border border-outline-variant rounded-2xl p-5 shadow-sm">
+                <div className="flex items-center gap-2 mb-2 text-on-surface-variant">
+                  <BadgeCheck className="w-5 h-5" />
+                  <span className="text-sm font-medium">
+                    {t("home.avgScore")}
+                  </span>
+                </div>
+                <div className="text-3xl font-display font-bold">84%</div>
+                <div className="text-xs text-on-surface-variant mt-1">
+                  {t("home.acrossDepts")}
+                </div>
               </div>
             </div>
-            <div className="bg-surface-container-lowest border border-outline-variant rounded-2xl p-5 shadow-sm">
-              <div className="flex items-center gap-2 mb-2 text-on-surface-variant">
-                <BadgeCheck className="w-5 h-5" />
-                <span className="text-sm font-medium">
-                  {t("home.avgScore")}
-                </span>
-              </div>
-              <div className="text-3xl font-display font-bold">84%</div>
-              <div className="text-xs text-on-surface-variant mt-1">
-                {t("home.acrossDepts")}
-              </div>
-            </div>
-          </div>
+          )}
 
-          {/* Activity Log */}
+          {/* Registro de Atividades */}
           <div className="bg-surface-container-lowest border border-outline-variant rounded-2xl shadow-sm flex flex-col h-full">
             <div className="p-6 border-b border-outline-variant flex justify-between items-center">
               <h3 className="text-xl font-display font-bold">

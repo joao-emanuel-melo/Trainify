@@ -1,17 +1,23 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { Plus, Trash2, Save, Send, BookOpen, Layers, Video, FileText, CheckCircle2 } from 'lucide-react';
 import { UploadMedia } from '../components/UploadMedia';
+import AssessmentBuilder from '../components/Course/AssessmentBuilder';
 import api from '../services/api';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, useParams } from 'react-router-dom';
 
 interface Lesson {
+  id?: string;
   title: string;
   description: string;
+  content?: string;
   lessonType: string;
   videoAssetId?: string;
+  externalUrl?: string;
+  provider?: string;
 }
 
 interface Module {
+  id?: string;
   title: string;
   description: string;
   lessons: Lesson[];
@@ -19,10 +25,46 @@ interface Module {
 
 export const CourseBuilder: React.FC = () => {
   const navigate = useNavigate();
+  const { id } = useParams();
   const [loading, setLoading] = useState(false);
   const [courseTitle, setCourseTitle] = useState('');
   const [courseDesc, setCourseDesc] = useState('');
   const [modules, setModules] = useState<Module[]>([]);
+
+  useEffect(() => {
+    if (id) {
+      loadCourse(id);
+    }
+  }, [id]);
+
+  const loadCourse = async (courseId: string) => {
+    try {
+      setLoading(true);
+      const { data } = await api.get(`/courses/${courseId}`);
+      setCourseTitle(data.title);
+      setCourseDesc(data.description || '');
+      
+      const loadedModules = data.modules.map((m: any) => ({
+        id: m.id,
+        title: m.title,
+        description: m.description || '',
+        lessons: m.lessons.map((l: any) => ({
+          id: l.id,
+          title: l.title,
+          description: l.content || '',
+          content: l.content || '',
+          lessonType: l.videoAssetId ? 'VIDEO' : 'ARTICLE',
+          videoAssetId: l.videoAssetId
+        }))
+      }));
+      setModules(loadedModules);
+    } catch (err) {
+      console.error('Erro ao carregar curso', err);
+      alert('Erro ao carregar os dados do curso.');
+    } finally {
+      setLoading(false);
+    }
+  };
 
   const handleAddModule = () => {
     setModules([...modules, { title: '', description: '', lessons: [] }]);
@@ -46,13 +88,33 @@ export const CourseBuilder: React.FC = () => {
     setModules(updatedModules);
   };
 
-  const handleRemoveModule = (index: number) => {
+  const handleRemoveModule = async (index: number) => {
+    const mod = modules[index];
+    if (mod.id) {
+      if (!window.confirm('Tem certeza que deseja excluir este módulo e todas as suas lições?')) return;
+      try {
+        await api.delete(`/modules/${mod.id}`);
+      } catch (err) {
+        alert('Erro ao excluir módulo.');
+        return;
+      }
+    }
     const updatedModules = [...modules];
     updatedModules.splice(index, 1);
     setModules(updatedModules);
   };
 
-  const handleRemoveLesson = (moduleIndex: number, lessonIndex: number) => {
+  const handleRemoveLesson = async (moduleIndex: number, lessonIndex: number) => {
+    const less = modules[moduleIndex].lessons[lessonIndex];
+    if (less.id) {
+      if (!window.confirm('Tem certeza que deseja excluir esta lição?')) return;
+      try {
+        await api.delete(`/lessons/${less.id}`);
+      } catch (err) {
+        alert('Erro ao excluir lição.');
+        return;
+      }
+    }
     const updatedModules = [...modules];
     updatedModules[moduleIndex].lessons.splice(lessonIndex, 1);
     setModules(updatedModules);
@@ -63,30 +125,64 @@ export const CourseBuilder: React.FC = () => {
 
     try {
       setLoading(true);
-      // 1. Criar Curso
-      const { data: course } = await api.post('/courses', { title: courseTitle, description: courseDesc });
+      let courseId = id;
+      
+      // 1. Criar ou Atualizar Curso
+      if (courseId) {
+        await api.put(`/courses/${courseId}`, { title: courseTitle, description: courseDesc });
+      } else {
+        const { data: course } = await api.post('/courses', { title: courseTitle, description: courseDesc });
+        courseId = course.id;
+      }
       
       // 2. Criar Módulos e Lições
       for (const mod of modules) {
         if (!mod.title) continue;
-        const { data: createdMod } = await api.post(`/courses/${course.id}/modules`, { title: mod.title, description: mod.description });
+        let moduleId = mod.id;
+
+        if (moduleId) {
+          await api.put(`/modules/${moduleId}`, { title: mod.title, description: mod.description });
+        } else {
+          const { data: createdMod } = await api.post(`/courses/${courseId}/modules`, { title: mod.title, description: mod.description });
+          moduleId = createdMod.id;
+        }
         
         for (const less of mod.lessons) {
           if (!less.title) continue;
-          await api.post(`/modules/${createdMod.id}/lessons`, { 
-            title: less.title, 
-            content: less.description, // Mapeado para content no backend
-            videoAssetId: less.videoAssetId
-          });
+          
+          let finalVideoAssetId = less.videoAssetId;
+          
+          if (less.externalUrl && less.provider && !less.videoAssetId) {
+             const { data: mediaRes } = await api.post('/media/external', {
+                 provider: less.provider,
+                 url: less.externalUrl
+             });
+             finalVideoAssetId = mediaRes.id;
+          }
+          
+          if (less.id) {
+            await api.put(`/lessons/${less.id}`, { 
+              title: less.title, 
+              content: less.description, 
+              videoAssetId: finalVideoAssetId
+            });
+          } else {
+            await api.post(`/modules/${moduleId}/lessons`, { 
+              title: less.title, 
+              content: less.description, 
+              videoAssetId: finalVideoAssetId
+            });
+          }
         }
       }
 
-      // 3. Publicar (opcional)
+      // 3. Publicar ou Despublicar
       if (publish) {
-        await api.patch(`/courses/${course.id}/publish`);
+        await api.patch(`/courses/${courseId}/publish`);
+        alert('Curso publicado com sucesso!');
+      } else {
+        alert('Rascunho salvo com sucesso!');
       }
-
-      alert(publish ? 'Curso publicado com sucesso!' : 'Rascunho salvo com sucesso!');
       navigate('/courses');
     } catch (err: any) {
       console.error(err);
@@ -102,9 +198,9 @@ export const CourseBuilder: React.FC = () => {
         <div>
           <h1 className="text-3xl font-bold tracking-tight text-slate-900 dark:text-white flex items-center gap-3">
             <BookOpen className="text-primary w-8 h-8" /> 
-            Construtor de Curso
+            {id ? 'Editar Curso' : 'Construtor de Curso'}
           </h1>
-          <p className="text-slate-500 mt-2">Crie a estrutura do seu curso, adicione módulos e lições.</p>
+          <p className="text-slate-500 mt-2">Crie ou edite a estrutura do seu curso.</p>
         </div>
         <div className="flex gap-3">
           <button 
@@ -167,7 +263,7 @@ export const CourseBuilder: React.FC = () => {
                   value={mod.title}
                   onChange={(e) => handleModuleChange(modIdx, 'title', e.target.value)}
                   placeholder={`Módulo ${modIdx + 1}: Título do Módulo`}
-                  className="w-full text-lg font-bold px-3 py-2 bg-transparent border-b-2 border-transparent hover:border-slate-300 dark:hover:border-slate-600 focus:border-primary focus:bg-white dark:focus:bg-slate-900 outline-none transition-all rounded-t-md"
+                  className="w-full text-lg font-bold px-3 py-2 bg-transparent border-b-2 border-transparent hover:border-slate-300 dark:hover:border-slate-600 focus:border-primary focus:bg-white dark:focus:bg-slate-900 outline-none transition-all rounded-t-md text-slate-900 dark:text-white"
                 />
               </div>
               <button onClick={() => handleRemoveModule(modIdx)} className="text-red-500 hover:bg-red-50 dark:hover:bg-red-500/10 p-2 rounded-lg transition-colors">
@@ -186,9 +282,10 @@ export const CourseBuilder: React.FC = () => {
                       <select 
                         value={less.lessonType}
                         onChange={(e) => handleLessonChange(modIdx, lessIdx, 'lessonType', e.target.value)}
-                        className="px-3 py-1.5 rounded-lg border border-slate-300 dark:border-slate-600 bg-slate-50 dark:bg-slate-800 text-sm font-medium outline-none"
+                        className="px-3 py-1.5 rounded-lg border border-slate-300 dark:border-slate-600 bg-slate-50 dark:bg-slate-800 text-sm font-medium outline-none text-slate-900 dark:text-white"
                       >
                         <option value="VIDEO">Vídeo</option>
+                        <option value="DOCUMENT">Documento (Docs/PDF)</option>
                         <option value="ARTICLE">Artigo</option>
                         <option value="QUIZ">Quiz</option>
                       </select>
@@ -205,14 +302,60 @@ export const CourseBuilder: React.FC = () => {
                     </div>
                     
                     {less.lessonType === 'VIDEO' ? (
-                      <div className="pt-2">
-                        <label className="block text-xs font-medium text-slate-500 mb-2">Vídeo da Lição</label>
-                        {less.videoAssetId ? (
+                      <div className="pt-2 space-y-3">
+                        <label className="block text-xs font-medium text-slate-500">Mídia do Vídeo</label>
+                        
+                        <div className="flex gap-4 mb-2">
+                           <label className="flex items-center gap-2 text-sm text-slate-700 dark:text-slate-300">
+                             <input type="radio" checked={less.provider !== 'YOUTUBE'} onChange={() => { handleLessonChange(modIdx, lessIdx, 'provider', 'S3'); handleLessonChange(modIdx, lessIdx, 'externalUrl', ''); handleLessonChange(modIdx, lessIdx, 'videoAssetId', ''); }} />
+                             Fazer Upload
+                           </label>
+                           <label className="flex items-center gap-2 text-sm text-slate-700 dark:text-slate-300">
+                             <input type="radio" checked={less.provider === 'YOUTUBE'} onChange={() => { handleLessonChange(modIdx, lessIdx, 'provider', 'YOUTUBE'); handleLessonChange(modIdx, lessIdx, 'videoAssetId', ''); }} />
+                             Link do YouTube
+                           </label>
+                        </div>
+
+                        {less.videoAssetId && less.provider !== 'YOUTUBE' ? (
                            <div className="bg-emerald-50 dark:bg-emerald-500/10 text-emerald-600 border border-emerald-200 dark:border-emerald-500/20 px-4 py-3 rounded-lg text-sm font-medium flex items-center gap-2">
                              <CheckCircle2 className="w-4 h-4" /> Vídeo salvo e associado com sucesso.
+                             <button className="ml-auto text-xs underline" onClick={() => handleLessonChange(modIdx, lessIdx, 'videoAssetId', '')}>Remover</button>
                            </div>
+                        ) : less.provider === 'YOUTUBE' ? (
+                           <input 
+                             type="text" 
+                             value={less.externalUrl || ''}
+                             onChange={(e) => handleLessonChange(modIdx, lessIdx, 'externalUrl', e.target.value)}
+                             placeholder="Ex: https://www.youtube.com/watch?v=..."
+                             className="w-full px-3 py-2 rounded-lg border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-800 text-slate-900 dark:text-white outline-none focus:ring-2 focus:ring-primary/50 text-sm"
+                           />
                         ) : (
                           <UploadMedia onUploadComplete={(id) => handleLessonChange(modIdx, lessIdx, 'videoAssetId', id)} />
+                        )}
+                      </div>
+                    ) : less.lessonType === 'DOCUMENT' ? (
+                      <div className="pt-2 space-y-3">
+                         <label className="block text-xs font-medium text-slate-500">Documento (Google Docs)</label>
+                         <p className="text-xs text-slate-400">Insira o link público do Google Docs.</p>
+                         <input 
+                             type="text" 
+                             value={less.externalUrl || ''}
+                             onChange={(e) => {
+                                handleLessonChange(modIdx, lessIdx, 'externalUrl', e.target.value);
+                                handleLessonChange(modIdx, lessIdx, 'provider', 'GOOGLE_DOCS');
+                             }}
+                             placeholder="Ex: https://docs.google.com/document/d/..."
+                             className="w-full px-3 py-2 rounded-lg border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-800 text-slate-900 dark:text-white outline-none focus:ring-2 focus:ring-primary/50 text-sm"
+                           />
+                      </div>
+                    ) : less.lessonType === 'QUIZ' ? (
+                      <div className="pt-2 space-y-3">
+                        {less.id ? (
+                           <AssessmentBuilder lessonId={less.id} />
+                        ) : (
+                           <div className="p-4 bg-yellow-50 text-yellow-800 text-sm rounded-lg border border-yellow-200">
+                             ⚠️ Você precisa salvar o rascunho do curso (para gerar o ID da lição) antes de adicionar as perguntas deste Quiz.
+                           </div>
                         )}
                       </div>
                     ) : (

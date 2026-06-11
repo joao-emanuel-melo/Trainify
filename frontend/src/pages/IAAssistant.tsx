@@ -6,6 +6,8 @@ import {
   Sparkles,
   FileText,
   Eraser,
+  ChevronLeft,
+  MessageSquarePlus,
 } from "lucide-react";
 import { motion, AnimatePresence } from "motion/react";
 import api from "../services/api";
@@ -21,6 +23,8 @@ interface Message {
 
 export default function IAAssistant() {
   const { t } = useLanguage();
+  // Mobile: sidebar de conversas fechada por padrão
+  const [sidebarOpen, setSidebarOpen] = useState(false);
 
   const recentConversations = [
     {
@@ -85,9 +89,8 @@ export default function IAAssistant() {
     setIsTyping(true);
 
     try {
-      // Constitution II: Toda comunicação IA passa pelo backend proxy
-      const response = await api.post('/ia/chat', {
-        query: input,
+      const response = await api.post("/chat", {
+        message: input,
         courseId: selectedCourseId,
       });
 
@@ -119,19 +122,45 @@ export default function IAAssistant() {
   };
 
   return (
-    <div className="h-[calc(100vh-120px)] flex bg-surface-container-lowest border border-outline-variant rounded-2xl overflow-hidden shadow-sm">
-      {/* Sidebar */}
-      <aside className="w-80 border-r border-outline-variant flex flex-col bg-surface-bright/30">
-        <div className="p-5 border-b border-outline-variant flex justify-between items-center bg-surface-container-lowest">
-          <h2 className="text-xl font-display font-bold">
+    <div className="flex-1 min-h-[500px] w-full flex bg-surface-container-lowest border border-outline-variant rounded-2xl overflow-hidden shadow-sm relative">
+      {/* Overlay mobile quando sidebar aberta */}
+      {sidebarOpen && (
+        <div
+          className="fixed inset-0 bg-black/40 z-20 lg:hidden"
+          onClick={() => setSidebarOpen(false)}
+        />
+      )}
+
+      {/* Barra Lateral de Conversas */}
+      <aside
+        className={cn(
+          // Desktop: sempre visível como coluna fixa
+          "lg:relative lg:translate-x-0 lg:w-80 lg:flex lg:flex-col lg:z-auto",
+          // Mobile: drawer absoluto que desliza
+          "absolute top-0 left-0 h-full w-[280px] z-30 flex flex-col transition-transform duration-300",
+          sidebarOpen ? "translate-x-0" : "-translate-x-full lg:translate-x-0",
+          "border-r border-outline-variant bg-surface-bright/30",
+        )}
+      >
+        <div className="p-4 sm:p-5 border-b border-outline-variant flex justify-between items-center bg-surface-container-lowest">
+          <h2 className="text-lg sm:text-xl font-display font-bold">
             {t("ia.conversations")}
           </h2>
-          <button className="p-2 hover:bg-surface-container rounded-lg transition-colors">
-            <Eraser className="w-4 h-4 text-on-surface-variant" />
-          </button>
+          <div className="flex items-center gap-1">
+            <button className="p-2 hover:bg-surface-container rounded-lg transition-colors">
+              <Eraser className="w-4 h-4 text-on-surface-variant" />
+            </button>
+            {/* Botão fechar — só mobile */}
+            <button
+              onClick={() => setSidebarOpen(false)}
+              className="lg:hidden p-2 hover:bg-surface-container rounded-lg transition-colors"
+            >
+              <ChevronLeft className="w-4 h-4 text-on-surface-variant" />
+            </button>
+          </div>
         </div>
 
-        <div className="p-5 space-y-4">
+        <div className="p-4 sm:p-5 space-y-4">
           <span className="text-[10px] font-bold text-on-surface-variant uppercase tracking-widest px-1">
             {t("ia.suggestedActions")}
           </span>
@@ -139,6 +168,7 @@ export default function IAAssistant() {
             {suggestedActions.map((action, idx) => (
               <button
                 key={idx}
+                onClick={() => setSidebarOpen(false)}
                 className="w-full flex items-center gap-3 p-3 bg-surface-container-lowest border border-outline-variant rounded-xl hover:border-primary hover:shadow-sm transition-all group"
               >
                 <action.icon className="w-4 h-4 text-primary group-hover:scale-110 transition-transform" />
@@ -157,13 +187,14 @@ export default function IAAssistant() {
           {recentConversations.map((chat) => (
             <button
               key={chat.id}
+              onClick={() => setSidebarOpen(false)}
               className="w-full text-left p-4 rounded-xl hover:bg-surface-container-lowest border border-transparent hover:border-outline-variant transition-all mb-1 group"
             >
               <div className="flex justify-between items-start mb-1">
                 <span className="text-sm font-bold text-on-surface truncate group-hover:text-primary transition-colors">
                   {chat.title}
                 </span>
-                <span className="text-[10px] text-on-surface-variant whitespace-nowrap">
+                <span className="text-[10px] text-on-surface-variant whitespace-nowrap ml-2">
                   {chat.time}
                 </span>
               </div>
@@ -175,9 +206,25 @@ export default function IAAssistant() {
         </div>
       </aside>
 
-      {/* Chat Area */}
-      <section className="flex-1 flex flex-col relative bg-surface-bright/20">
-        <div ref={scrollRef} className="flex-1 overflow-y-auto p-8 space-y-8">
+      {/* Área do Chat */}
+      <section className="flex-1 flex flex-col relative bg-surface-bright/20 min-w-0">
+        {/* Header mobile com botão para abrir sidebar */}
+        <div className="lg:hidden flex items-center gap-3 px-4 py-3 border-b border-outline-variant bg-surface-container-lowest">
+          <button
+            onClick={() => setSidebarOpen(true)}
+            className="p-2 rounded-lg hover:bg-surface-container transition-colors text-on-surface-variant"
+          >
+            <MessageSquarePlus className="w-5 h-5" />
+          </button>
+          <span className="text-sm font-semibold text-on-surface">
+            {t("ia.assistantName") || "IA Assistant"}
+          </span>
+        </div>
+
+        <div
+          ref={scrollRef}
+          className="flex-1 overflow-y-auto p-4 sm:p-6 lg:p-8 space-y-6 sm:space-y-8"
+        >
           <AnimatePresence initial={false}>
             {messages.map((msg) => (
               <motion.div
@@ -185,7 +232,7 @@ export default function IAAssistant() {
                 initial={{ opacity: 0, y: 10 }}
                 animate={{ opacity: 1, y: 0 }}
                 className={cn(
-                  "flex gap-4 max-w-4xl",
+                  "flex gap-3 sm:gap-4 max-w-4xl",
                   msg.role === "user"
                     ? "flex-row-reverse self-end ml-auto"
                     : "self-start",
@@ -193,21 +240,21 @@ export default function IAAssistant() {
               >
                 <div
                   className={cn(
-                    "w-10 h-10 rounded-full flex items-center justify-center shrink-0 shadow-sm",
+                    "w-8 h-8 sm:w-10 sm:h-10 rounded-full flex items-center justify-center shrink-0 shadow-sm",
                     msg.role === "model"
                       ? "bg-primary-container text-white"
                       : "bg-surface-container-lowest border border-outline-variant",
                   )}
                 >
                   {msg.role === "model" ? (
-                    <Bot className="w-5 h-5" />
+                    <Bot className="w-4 h-4 sm:w-5 sm:h-5" />
                   ) : (
-                    <User className="w-5 h-5 text-on-surface-variant" />
+                    <User className="w-4 h-4 sm:w-5 sm:h-5 text-on-surface-variant" />
                   )}
                 </div>
                 <div
                   className={cn(
-                    "flex flex-col gap-2 pt-1",
+                    "flex flex-col gap-2 pt-1 min-w-0",
                     msg.role === "user" ? "items-end" : "items-start",
                   )}
                 >
@@ -216,10 +263,10 @@ export default function IAAssistant() {
                   </span>
                   <div
                     className={cn(
-                      "p-5 rounded-2xl shadow-sm whitespace-pre-wrap leading-relaxed",
+                      "p-3 sm:p-5 rounded-2xl shadow-sm whitespace-pre-wrap break-words overflow-hidden leading-relaxed text-sm",
                       msg.role === "model"
                         ? "bg-surface-container-lowest border border-outline-variant text-on-surface rounded-tl-none"
-                        : "bg-primary-container text-white rounded-tr-none max-w-2xl",
+                        : "bg-primary-container text-white rounded-tr-none max-w-[85vw] sm:max-w-md lg:max-w-2xl",
                     )}
                   >
                     {msg.text}
@@ -233,11 +280,11 @@ export default function IAAssistant() {
           </AnimatePresence>
 
           {isTyping && (
-            <div className="flex gap-4 max-w-4xl self-start">
-              <div className="w-10 h-10 rounded-full bg-primary-container text-white flex items-center justify-center shrink-0">
-                <Bot className="w-5 h-5 animate-pulse" />
+            <div className="flex gap-3 sm:gap-4 max-w-4xl self-start">
+              <div className="w-8 h-8 sm:w-10 sm:h-10 rounded-full bg-primary-container text-white flex items-center justify-center shrink-0">
+                <Bot className="w-4 h-4 sm:w-5 sm:h-5 animate-pulse" />
               </div>
-              <div className="bg-surface-container-lowest border border-outline-variant rounded-2xl rounded-tl-none p-5 flex gap-1 items-center">
+              <div className="bg-surface-container-lowest border border-outline-variant rounded-2xl rounded-tl-none p-4 sm:p-5 flex gap-1 items-center">
                 <div className="w-2 h-2 bg-on-surface-variant/30 rounded-full animate-bounce [animation-delay:-0.3s]" />
                 <div className="w-2 h-2 bg-on-surface-variant/30 rounded-full animate-bounce [animation-delay:-0.15s]" />
                 <div className="w-2 h-2 bg-on-surface-variant/30 rounded-full animate-bounce" />
@@ -246,8 +293,8 @@ export default function IAAssistant() {
           )}
         </div>
 
-        {/* Input Area */}
-        <div className="p-6 bg-surface-container-lowest border-t border-outline-variant">
+        {/* Área de Entrada */}
+        <div className="p-3 sm:p-4 lg:p-6 bg-surface-container-lowest border-t border-outline-variant">
           <div className="max-w-4xl mx-auto">
             <div className="bg-surface-bright border border-outline-variant rounded-2xl focus-within:border-primary focus-within:ring-1 focus-within:ring-primary transition-all flex flex-col overflow-hidden">
               <textarea
@@ -259,21 +306,22 @@ export default function IAAssistant() {
                   (e.preventDefault(), handleSend())
                 }
                 placeholder={t("ia.inputPlaceholder")}
-                className="w-full border-none focus:ring-0 resize-none py-4 px-5 font-sans text-on-surface placeholder:text-outline bg-transparent min-h-[60px]"
+                className="w-full border-none focus:ring-0 resize-none py-3 sm:py-4 px-4 sm:px-5 font-sans text-sm text-on-surface placeholder:text-outline bg-transparent min-h-[52px] sm:min-h-[60px]"
                 rows={1}
               />
-              <div className="flex justify-between items-center px-4 py-3 border-t border-outline-variant/30">
+              <div className="flex justify-between items-center px-3 sm:px-4 py-2 sm:py-3 border-t border-outline-variant/30">
                 <div />
                 <button
                   onClick={handleSend}
                   disabled={!input.trim() || isTyping}
-                  className="bg-primary-container text-white px-5 py-2 rounded-xl font-bold text-sm hover:opacity-90 transition-all flex items-center gap-2 active:scale-95 disabled:opacity-50"
+                  className="bg-primary-container text-white px-4 sm:px-5 py-2 rounded-xl font-bold text-sm hover:opacity-90 transition-all flex items-center gap-2 active:scale-95 disabled:opacity-50"
                 >
-                  {t("ia.send")} <Send className="w-4 h-4" />
+                  <span className="hidden sm:inline">{t("ia.send")}</span>
+                  <Send className="w-4 h-4" />
                 </button>
               </div>
             </div>
-            <p className="text-center text-[10px] text-on-surface-variant mt-3">
+            <p className="text-center text-[10px] text-on-surface-variant mt-2 sm:mt-3">
               {t("ia.disclaimer")}
             </p>
           </div>

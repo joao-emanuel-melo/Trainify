@@ -11,25 +11,26 @@ export default function LessonPlayer() {
   const navigate = useNavigate();
   const { user } = useAuthStore();
   
-  // States
+  // Estados
   const [course, setCourse] = useState<any>(null);
   const [enrollment, setEnrollment] = useState<any>(null);
   const [activeLesson, setActiveLesson] = useState<any>(null);
   const [showChat, setShowChat] = useState(false);
   const [loading, setLoading] = useState(true);
+  const [initialTime, setInitialTime] = useState(0);
+  const [mediaUrl, setMediaUrl] = useState<string>('');
 
-  // Carregar dados (mock or api)
+  // Carregar dados (mock ou api)
   useEffect(() => {
     const fetchData = async () => {
       try {
         setLoading(true);
-        // Exemplo simplificado. Na vida real buscaríamos o Course, Modules, Lessons, e Enrollment (pra saber progresso)
         const courseRes = await api.get(`/courses/${id}`);
         setCourse(courseRes.data);
         
         // Pega o enrollment do user atual para este curso
         const enrollmentRes = await api.get('/enrollments');
-        const currentEnrollment = enrollmentRes.data.content.find((e: any) => e.courseId === id);
+        const currentEnrollment = enrollmentRes.data.find((e: any) => e.course?.id === id);
         setEnrollment(currentEnrollment);
 
         // Seleciona a primeira lesson do primeiro módulo por padrão
@@ -48,7 +49,41 @@ export default function LessonPlayer() {
     fetchData();
   }, [id]);
 
-  // Hook Heartbeat
+  useEffect(() => {
+    const fetchMedia = async () => {
+      if (activeLesson?.videoAssetId) {
+        try {
+          const res = await api.get(`/media/${activeLesson.videoAssetId}/play`);
+          setMediaUrl(res.data.url);
+        } catch (e) {
+          setMediaUrl('');
+        }
+      } else {
+        setMediaUrl('');
+      }
+    };
+    fetchMedia();
+  }, [activeLesson?.id, activeLesson?.videoAssetId]);
+
+  useEffect(() => {
+    const fetchProgress = async () => {
+      if (enrollment?.id && activeLesson?.id) {
+        try {
+          const progressRes = await api.get(`/progress/enrollments/${enrollment.id}/lessons/${activeLesson.id}`);
+          if (progressRes.data && progressRes.data.watchedSeconds) {
+            setInitialTime(progressRes.data.watchedSeconds);
+          } else {
+            setInitialTime(0);
+          }
+        } catch (e) {
+          setInitialTime(0);
+        }
+      }
+    };
+    fetchProgress();
+  }, [enrollment?.id, activeLesson?.id]);
+
+  // Hook de Heartbeat
   const { setWatchedSeconds, setIsCompleted } = useHeartbeat({
     enrollmentId: enrollment?.id,
     lessonId: activeLesson?.id,
@@ -70,7 +105,7 @@ export default function LessonPlayer() {
   return (
     <div className="flex flex-col h-[calc(100vh-8rem)] bg-white dark:bg-slate-900 rounded-xl overflow-hidden shadow-sm border border-slate-200 dark:border-slate-800">
       
-      {/* Header do Player */}
+      {/* Cabeçalho do Player */}
       <div className="flex items-center justify-between p-4 border-b border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900/50 shrink-0">
         <div className="flex items-center gap-4">
           <button 
@@ -97,24 +132,47 @@ export default function LessonPlayer() {
         </div>
       </div>
 
-      {/* Main Content Area */}
+      {/* Área de Conteúdo Principal */}
       <div className="flex flex-1 overflow-hidden">
         
         {/* Vídeo e Descrição */}
         <div className="flex-1 overflow-y-auto flex flex-col relative">
            {activeLesson ? (
              <>
-                <div className="w-full bg-black shrink-0">
-                   <div className="max-w-5xl mx-auto w-full">
-                     <VideoPlayer 
-                       videoUrl={activeLesson.videoUrl || "https://storage.googleapis.com/gtv-videos-bucket/sample/BigBuckBunny.mp4"} // Mock URL
-                       subtitlesUrl={activeLesson.subtitlesUrl}
-                       onProgress={handleVideoProgress}
-                       onEnded={handleVideoEnded}
-                       className="rounded-none shadow-none"
+                {(activeLesson.lessonType === 'VIDEO' || activeLesson.videoAssetId) && mediaUrl ? (
+                  <div className="w-full bg-black shrink-0">
+                     <div className="max-w-5xl mx-auto w-full">
+                       <VideoPlayer 
+                         videoUrl={mediaUrl}
+                         initialTime={initialTime}
+                         onProgress={handleVideoProgress}
+                         onEnded={handleVideoEnded}
+                         className="rounded-none shadow-none"
+                       />
+                     </div>
+                  </div>
+                ) : activeLesson.lessonType === 'DOCUMENT' && mediaUrl ? (
+                  <div className="w-full h-[600px] shrink-0 bg-slate-100 dark:bg-slate-800 border-b border-slate-200 dark:border-slate-800">
+                     <iframe 
+                        src={mediaUrl.includes('docs.google.com') ? `${mediaUrl}?embedded=true` : mediaUrl}
+                        className="w-full h-full border-none"
+                        title="Documento da Aula"
+                        allowFullScreen
                      />
-                   </div>
-                </div>
+                  </div>
+                ) : activeLesson.lessonType === 'QUIZ' ? (
+                  <div className="w-full shrink-0 bg-slate-100 dark:bg-slate-800 border-b border-slate-200 dark:border-slate-800 flex flex-col items-center justify-center py-24">
+                     <div className="w-20 h-20 bg-primary/10 text-primary rounded-full flex items-center justify-center mb-6">
+                        <CheckCircle2 className="w-10 h-10" />
+                     </div>
+                     <h3 className="text-2xl font-bold mb-2">Avaliação de Conhecimento</h3>
+                     <p className="text-slate-500 mb-8 max-w-md text-center">Responda a este questionário para testar seus conhecimentos e pontuar no curso.</p>
+                     <button onClick={() => navigate(`/lessons/${activeLesson.id}/assessment`)} className="bg-primary text-white px-8 py-3 rounded-xl font-bold hover:opacity-90 transition-opacity">
+                        Iniciar Avaliação
+                     </button>
+                  </div>
+                ) : null}
+                
                 <div className="p-8 max-w-5xl mx-auto w-full flex-1">
                    <h2 className="text-2xl font-bold text-slate-900 dark:text-white mb-4">
                      {activeLesson.title}
@@ -130,7 +188,7 @@ export default function LessonPlayer() {
              </div>
            )}
 
-           {/* Drawer do Assistente IA */}
+           {/* Gaveta do Assistente IA */}
            {showChat && (
               <div className="absolute top-0 right-0 h-full w-96 bg-white dark:bg-slate-900 shadow-2xl border-l border-slate-200 dark:border-slate-800 flex flex-col z-10 animate-in slide-in-from-right-8 duration-300">
                  <div className="p-4 border-b border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-800 flex items-center justify-between">
@@ -162,7 +220,7 @@ export default function LessonPlayer() {
            )}
         </div>
 
-        {/* Sidebar de Aulas */}
+        {/* Barra Lateral de Aulas */}
         <div className="w-80 shrink-0 border-l border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900/30 overflow-y-auto hidden lg:block">
            <div className="p-4 border-b border-slate-200 dark:border-slate-800">
               <h3 className="font-semibold text-slate-800 dark:text-slate-200">Conteúdo do Curso</h3>

@@ -1,7 +1,7 @@
 import axios, { AxiosError, InternalAxiosRequestConfig } from 'axios';
 import { useAuthStore } from '../store/authStore';
 
-const BASE_URL = (import.meta as unknown as { env: Record<string, string> }).env.VITE_API_URL || 'http://localhost:8080/api';
+const BASE_URL = (import.meta as unknown as { env: Record<string, string> }).env.VITE_API_URL || 'http://localhost:8080/api/v1';
 
 export const api = axios.create({
   baseURL: BASE_URL,
@@ -36,10 +36,10 @@ const processQueue = (error: AxiosError | null) => {
     if (error) {
       prom.reject(error);
     } else {
-      // Re-inject the new token into the failed request config
+      // Re-injetar o novo token na configuração da requisição que falhou
       const token = useAuthStore.getState().token;
       const config = {} as InternalAxiosRequestConfig;
-      // Token will be re-injected by the request interceptor on retry
+      // O token será re-injetado pelo interceptor de requisição ao tentar novamente
       prom.resolve(config);
     }
   });
@@ -75,7 +75,7 @@ api.interceptors.response.use(
 
       if (success) {
         processQueue(null);
-        // Retry o request original com o novo token (será injetado pelo request interceptor)
+        // Tentar novamente a requisição original com o novo token (será injetado pelo interceptor de requisição)
         return api(originalRequest);
       } else {
         processQueue(error);

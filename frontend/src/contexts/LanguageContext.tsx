@@ -10,7 +10,7 @@ interface LanguageContextType {
 
 const translations: Record<Language, Record<string, string>> = {
   en: {
-    // Sidebar
+    // Barra Lateral
     "nav.home": "Home",
     "nav.courses": "Courses",
     "nav.analytics": "Analytics",
@@ -21,7 +21,7 @@ const translations: Record<Language, Record<string, string>> = {
     "sidebar.startLearning": "Start Learning",
     "sidebar.learningPortal": "Learning Portal",
 
-    // Topbar
+    // Barra Superior
     "topbar.search": "Search courses, analytics...",
     "topbar.profile": "Profile",
     "topbar.helpCenter": "Help Center",
@@ -30,7 +30,7 @@ const translations: Record<Language, Record<string, string>> = {
     "topbar.lightMode": "Switch to light mode",
     "topbar.darkMode": "Switch to dark mode",
 
-    // Home
+    // Início
     "home.welcomePrefix": "Welcome back,",
     "home.subtitle":
       "You are currently on track to complete your Q3 leadership objectives. Keep up the momentum.",
@@ -65,7 +65,7 @@ const translations: Record<Language, Record<string, string>> = {
     "home.act3Action": "replied to",
     "home.act3Target": "Leadership 101",
 
-    // Courses
+    // Cursos
     "courses.title": "Available Courses",
     "courses.subtitle":
       "Explore and continue your learning journey to build new skills and advance your career at Trainify.",
@@ -92,7 +92,7 @@ const translations: Record<Language, Record<string, string>> = {
     "courses.c4Desc":
       "Build diverse teams and foster a culture of belonging across geographical and cultural boundaries.",
 
-    // Analytics
+    // Análises
     "analytics.title": "Analytics Overview",
     "analytics.subtitle":
       "Track learner engagement and performance metrics across departments.",
@@ -138,7 +138,7 @@ const translations: Record<Language, Record<string, string>> = {
     "analytics.courseSecurity": "Data Security Basics",
     "analytics.courseLeadership": "Leadership 101",
 
-    // Certifications
+    // Certificações
     "cert.title": "Certifications & Awards",
     "cert.subtitle":
       "View and share your achievements and completed credentials.",
@@ -168,7 +168,7 @@ const translations: Record<Language, Record<string, string>> = {
     "cert.c4Date": "Jan 10, 2024",
     "cert.c4Issuer": "Trainify Sec",
 
-    // IA Assistant
+    // Assistente de IA
     "nav.assistant": "IA Assistant",
     "ia.conversations": "Conversations",
     "ia.suggestedActions": "Suggested Actions",
@@ -192,7 +192,7 @@ const translations: Record<Language, Record<string, string>> = {
     "ia.disclaimer":
       "IA Assistant can make mistakes. Consider verifying important data.",
 
-    // Settings
+    // Configurações
     "settings.title": "Settings",
     "settings.subtitle": "Manage your account preferences.",
     "settings.profile": "My Profile",
@@ -210,7 +210,7 @@ const translations: Record<Language, Record<string, string>> = {
     "settings.confirmNewPassword": "Confirm New Password",
     "settings.updatePassword": "Update Password",
 
-    // Support
+    // Suporte
     "support.heroTitle": "How can we help you?",
     "support.heroSubtitle":
       "Search our knowledge base or get in touch with our learning support team.",
@@ -245,11 +245,11 @@ const translations: Record<Language, Record<string, string>> = {
     "support.faq4A":
       "We update our course material quarterly. However, critical compliance and security courses are updated immediately as regulations change.",
 
-    // Profile
+    // Perfil
     "profile.myProfile": "My Profile",
     "profile.logout": "Sign Out",
 
-    // Assessment
+    // Avaliação
     "assessment.title": "Knowledge Check",
     "assessment.completed": "Assessment Completed!",
     "assessment.completedDesc":
@@ -283,7 +283,7 @@ const translations: Record<Language, Record<string, string>> = {
       "To peel back thin layers of symptoms to find the underlying issue",
     "assessment.q3o4": "To generate five alternative solutions",
 
-    // Course Content
+    // Conteúdo do Curso
     "content.courseTitle": "Strategic Decision Making in Complex Environments",
     "content.moduleInfo": "Module 3: Framework Analysis • 65% Progress",
     "content.courseGrade": "Course Grade",
@@ -312,7 +312,7 @@ const translations: Record<Language, Record<string, string>> = {
     "content.bullet3":
       "Real-world case studies in high-stakes corporate negotiation.",
 
-    // Notifications
+    // Notificações
     "notif.title": "Notifications",
     "notif.subtitle":
       "Stay updated with your latest learning activities and team alerts.",
@@ -333,7 +333,7 @@ const translations: Record<Language, Record<string, string>> = {
   },
 
   es: {
-    // Sidebar
+    // Barra Lateral
     "nav.home": "Inicio",
     "nav.courses": "Cursos",
     "nav.analytics": "Análisis",
@@ -344,7 +344,7 @@ const translations: Record<Language, Record<string, string>> = {
     "sidebar.startLearning": "Empezar a Aprender",
     "sidebar.learningPortal": "Portal de Aprendizaje",
 
-    // Topbar
+    // Barra Superior
     "topbar.search": "Buscar cursos, análisis...",
     "topbar.profile": "Perfil",
     "topbar.helpCenter": "Centro de Ayuda",
@@ -353,7 +353,7 @@ const translations: Record<Language, Record<string, string>> = {
     "topbar.lightMode": "Cambiar a modo claro",
     "topbar.darkMode": "Cambiar a modo oscuro",
 
-    // Home
+    // Início
     "home.welcomePrefix": "Bienvenido de nuevo,",
     "home.subtitle":
       "Actualmente estás en camino de completar tus objetivos de liderazgo del T3. Mantén el ritmo.",
@@ -388,7 +388,7 @@ const translations: Record<Language, Record<string, string>> = {
     "home.act3Action": "respondió",
     "home.act3Target": "Liderazgo 101",
 
-    // Courses
+    // Cursos
     "courses.title": "Cursos Disponibles",
     "courses.subtitle":
       "Explora y continúa tu viaje de aprendizaje para desarrollar nuevas habilidades y avanzar en tu carrera en Trainify.",
@@ -415,7 +415,7 @@ const translations: Record<Language, Record<string, string>> = {
     "courses.c4Desc":
       "Construye equipos diversos y fomenta una cultura de pertenencia más allá de las fronteras culturales.",
 
-    // Analytics
+    // Análises
     "analytics.title": "Resumen de Análisis",
     "analytics.subtitle":
       "Sigue el compromiso y las métricas de rendimiento por departamento.",
@@ -461,7 +461,7 @@ const translations: Record<Language, Record<string, string>> = {
     "analytics.courseSecurity": "Seguridad de Datos",
     "analytics.courseLeadership": "Liderazgo 101",
 
-    // Certifications
+    // Certificações
     "cert.title": "Certificaciones y Logros",
     "cert.subtitle": "Ve y comparte tus logros y credenciales completadas.",
     "cert.downloadAll": "Descargar Todo",
@@ -490,7 +490,7 @@ const translations: Record<Language, Record<string, string>> = {
     "cert.c4Date": "10 Ene 2024",
     "cert.c4Issuer": "Trainify Sec",
 
-    // IA Assistant
+    // Assistente de IA
     "nav.assistant": "Asistente IA",
     "ia.conversations": "Conversaciones",
     "ia.suggestedActions": "Acciones Sugeridas",
@@ -514,7 +514,7 @@ const translations: Record<Language, Record<string, string>> = {
     "ia.disclaimer":
       "El Asistente IA puede cometer errores. Considera verificar datos importantes.",
 
-    // Settings
+    // Configurações
     "settings.title": "Configuraciones",
     "settings.subtitle": "Gestiona las preferencias de tu cuenta.",
     "settings.profile": "Mi Perfil",
@@ -532,7 +532,7 @@ const translations: Record<Language, Record<string, string>> = {
     "settings.confirmNewPassword": "Confirmar Nueva Contraseña",
     "settings.updatePassword": "Actualizar Contraseña",
 
-    // Notifications
+    // Notificações
     "notif.title": "Notificaciones",
     "notif.subtitle":
       "Mantente actualizado con tus actividades de aprendizaje y alertas del equipo.",
@@ -551,7 +551,7 @@ const translations: Record<Language, Record<string, string>> = {
       'Marcus Chen respondió: "Excelente punto sobre alineación entre equipos. Creo que..."',
     "notif.n3Time": "Hace 2 días",
 
-    // Support
+    // Suporte
     "support.heroTitle": "¿Cómo podemos ayudarte?",
     "support.heroSubtitle":
       "Busca en nuestra base de conocimiento o contáctanos.",
@@ -585,11 +585,11 @@ const translations: Record<Language, Record<string, string>> = {
     "support.faq4A":
       "Actualizamos nuestros materiales trimestralmente. Los cursos de cumplimiento y seguridad se actualizan inmediatamente cuando hay cambios regulatorios.",
 
-    // Profile
+    // Perfil
     "profile.myProfile": "Mi Perfil",
     "profile.logout": "Cerrar Sesión",
 
-    // Assessment
+    // Avaliação
     "assessment.title": "Verificación de Conocimiento",
     "assessment.completed": "¡Evaluación Completada!",
     "assessment.completedDesc":
@@ -623,7 +623,7 @@ const translations: Record<Language, Record<string, string>> = {
       "Eliminar capas de síntomas para encontrar el problema subyacente",
     "assessment.q3o4": "Generar cinco soluciones alternativas",
 
-    // Course Content
+    // Conteúdo do Curso
     "content.courseTitle":
       "Toma de Decisiones Estratégicas en Entornos Complejos",
     "content.moduleInfo": "Módulo 3: Análisis de Framework • 65% de Progreso",
@@ -655,7 +655,7 @@ const translations: Record<Language, Record<string, string>> = {
   },
 
   "pt-BR": {
-    // Sidebar
+    // Barra Lateral
     "nav.home": "Início",
     "nav.courses": "Cursos",
     "nav.analytics": "Análises",
@@ -666,7 +666,7 @@ const translations: Record<Language, Record<string, string>> = {
     "sidebar.startLearning": "Começar a Aprender",
     "sidebar.learningPortal": "Portal de Ensino",
 
-    // Topbar
+    // Barra Superior
     "topbar.search": "Pesquisar cursos, análises...",
     "topbar.profile": "Perfil",
     "topbar.helpCenter": "Central de Ajuda",
@@ -675,7 +675,7 @@ const translations: Record<Language, Record<string, string>> = {
     "topbar.lightMode": "Mudar para modo claro",
     "topbar.darkMode": "Mudar para modo escuro",
 
-    // Home
+    // Início
     "home.welcomePrefix": "Bem-vindo de volta,",
     "home.subtitle":
       "Você está no caminho certo para concluir seus objetivos de liderança do 3º trimestre. Mantenha o ritmo.",
@@ -710,7 +710,7 @@ const translations: Record<Language, Record<string, string>> = {
     "home.act3Action": "respondeu",
     "home.act3Target": "Liderança 101",
 
-    // Courses
+    // Cursos
     "courses.title": "Cursos Disponíveis",
     "courses.subtitle":
       "Explore e continue sua jornada de aprendizado para desenvolver novas habilidades e avançar em sua carreira na Trainify.",
@@ -737,7 +737,7 @@ const translations: Record<Language, Record<string, string>> = {
     "courses.c4Desc":
       "Construa equipes diversas e promova uma cultura de pertencimento além das fronteiras culturais.",
 
-    // Analytics
+    // Análises
     "analytics.title": "Visão Geral de Análises",
     "analytics.subtitle":
       "Acompanhe o engajamento e métricas de desempenho por departamento.",
@@ -783,7 +783,7 @@ const translations: Record<Language, Record<string, string>> = {
     "analytics.courseSecurity": "Segurança de Dados",
     "analytics.courseLeadership": "Liderança 101",
 
-    // Certifications
+    // Certificações
     "cert.title": "Certificações e Conquistas",
     "cert.subtitle":
       "Veja e compartilhe suas conquistas e credenciais concluídas.",
@@ -813,7 +813,7 @@ const translations: Record<Language, Record<string, string>> = {
     "cert.c4Date": "10 Jan 2024",
     "cert.c4Issuer": "Trainify Sec",
 
-    // IA Assistant
+    // Assistente de IA
     "nav.assistant": "Assistente IA",
     "ia.conversations": "Conversas",
     "ia.suggestedActions": "Ações Sugeridas",
@@ -837,7 +837,7 @@ const translations: Record<Language, Record<string, string>> = {
     "ia.disclaimer":
       "O Assistente IA pode cometer erros. Considere verificar informações importantes.",
 
-    // Settings
+    // Configurações
     "settings.title": "Configurações",
     "settings.subtitle": "Gerencie as preferências da sua conta.",
     "settings.profile": "Meu Perfil",
@@ -855,7 +855,7 @@ const translations: Record<Language, Record<string, string>> = {
     "settings.confirmNewPassword": "Confirmar Nova Senha",
     "settings.updatePassword": "Atualizar Senha",
 
-    // Support
+    // Suporte
     "support.heroTitle": "Como podemos te ajudar?",
     "support.heroSubtitle":
       "Pesquise na nossa base de conhecimento ou entre em contato com nosso time de suporte.",
@@ -889,11 +889,11 @@ const translations: Record<Language, Record<string, string>> = {
     "support.faq4A":
       "Atualizamos nossos materiais trimestralmente. Cursos de compliance e segurança são atualizados imediatamente quando há mudanças regulatórias.",
 
-    // Profile
+    // Perfil
     "profile.myProfile": "Meu Perfil",
     "profile.logout": "Sair da conta",
 
-    // Assessment
+    // Avaliação
     "assessment.title": "Verificação de Conhecimento",
     "assessment.completed": "Avaliação Concluída!",
     "assessment.completedDesc":
@@ -927,7 +927,7 @@ const translations: Record<Language, Record<string, string>> = {
       "Remover camadas de sintomas para encontrar o problema subjacente",
     "assessment.q3o4": "Gerar cinco soluções alternativas",
 
-    // Course Content
+    // Conteúdo do Curso
     "content.courseTitle":
       "Tomada de Decisão Estratégica em Ambientes Complexos",
     "content.moduleInfo": "Módulo 3: Análise de Framework • 65% de Progresso",
@@ -956,7 +956,7 @@ const translations: Record<Language, Record<string, string>> = {
     "content.bullet3":
       "Estudos de caso reais em negociação corporativa de alto risco.",
 
-    // Notifications
+    // Notificações
     "notif.title": "Notificações",
     "notif.subtitle":
       "Fique atualizado com suas atividades de aprendizado e alertas da equipe.",

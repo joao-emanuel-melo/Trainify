@@ -80,6 +80,30 @@
   body {
     @apply bg-surface-bright text-on-surface font-sans transition-colors duration-200;
   }
+
+  button, a, input, select, textarea {
+    @apply focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-surface-bright transition-shadow;
+  }
+
+  /* Custom Scrollbar Styles for aesthetic consistency */
+  ::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+  }
+  
+  ::-webkit-scrollbar-track {
+    background: transparent;
+  }
+  
+  ::-webkit-scrollbar-thumb {
+    background-color: var(--outline-variant);
+    border-radius: 9999px;
+    opacity: 0.5;
+  }
+  
+  ::-webkit-scrollbar-thumb:hover {
+    background-color: var(--on-surface-variant);
+  }
 }
 
 .markdown-body h1 { @apply text-2xl font-display font-bold mb-4 text-on-surface; }

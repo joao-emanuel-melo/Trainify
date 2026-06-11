@@ -1,3 +1,4 @@
+import { useState, useEffect } from "react";
 import {
   Clock,
   BadgeCheck,
@@ -12,35 +13,24 @@ import { useLanguage } from "../contexts/LanguageContext";
 export default function Notifications() {
   const { t } = useLanguage();
 
-  const notifications = [
-    {
-      id: "1",
-      title: t("notif.n1Title"),
-      desc: t("notif.n1Desc"),
-      time: t("notif.n1Time"),
-      type: "success",
-      icon: BadgeCheck,
-      read: false,
-    },
-    {
-      id: "2",
-      title: t("notif.n2Title"),
-      desc: t("notif.n2Desc"),
-      time: t("notif.n2Time"),
-      type: "info",
-      icon: FileText,
-      read: true,
-    },
-    {
-      id: "3",
-      title: t("notif.n3Title"),
-      desc: t("notif.n3Desc"),
-      time: t("notif.n3Time"),
-      type: "message",
-      icon: MessageSquare,
-      read: true,
-    },
-  ];
+  const [notifications, setNotifications] = useState<any[]>([]);
+
+  useEffect(() => {
+    import("../services/api").then(api => {
+      api.default.get('/notifications').then(res => {
+        const mapped = res.data.map((n: any) => ({
+          id: n.id,
+          title: n.title,
+          desc: n.message,
+          time: new Date(n.createdAt).toLocaleDateString(),
+          type: n.type || "info",
+          icon: FileText,
+          read: n.isRead || n.read,
+        }));
+        setNotifications(mapped);
+      }).catch(console.error);
+    });
+  }, []);
 
   return (
     <div className="max-w-3xl mx-auto space-y-8 animate-in fade-in slide-in-from-bottom-4 duration-500">

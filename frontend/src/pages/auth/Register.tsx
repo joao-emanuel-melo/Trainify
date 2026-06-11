@@ -164,7 +164,7 @@ export default function Register({ onNavigate }: RegisterProps) {
 
   return (
     <div className="min-h-screen flex bg-surface-bright">
-      {/* Left branding panel */}
+      {/* Esquerda — Painel de Marca */}
       <motion.div
         initial={{ opacity: 0, x: -40 }}
         animate={{ opacity: 1, x: 0 }}
@@ -213,7 +213,7 @@ export default function Register({ onNavigate }: RegisterProps) {
         </p>
       </motion.div>
 
-      {/* Right — Form */}
+      {/* Direita — Formulário */}
       <div className="flex-1 flex flex-col overflow-y-auto">
         <div className="flex justify-end p-4 shrink-0">
           <ThemeToggle

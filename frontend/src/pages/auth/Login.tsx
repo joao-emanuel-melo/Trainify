@@ -32,7 +32,7 @@ export default function Login({ onNavigate }: LoginProps) {
 
   return (
     <div className="min-h-screen flex bg-surface-bright">
-      {/* Left — Branding Panel */}
+      {/* Esquerda — Painel de Marca */}
       <motion.div
         initial={{ opacity: 0, x: -40 }}
         animate={{ opacity: 1, x: 0 }}
@@ -90,7 +90,7 @@ export default function Login({ onNavigate }: LoginProps) {
         </p>
       </motion.div>
 
-      {/* Right — Login Form */}
+      {/* Direita — Formulário de Login */}
       <div className="flex-1 flex flex-col">
         <div className="flex justify-end p-4">
           <ThemeToggle
@@ -128,11 +128,7 @@ export default function Login({ onNavigate }: LoginProps) {
               </p>
             </div>
 
-            <div className="bg-primary-fixed/60 border border-primary/20 rounded-xl px-4 py-3 text-sm text-on-surface-variant">
-              <span className="font-semibold text-on-surface">Demo:</span>{" "}
-              <span className="font-mono">demo@trainify.com</span> /{" "}
-              <span className="font-mono">demo1234</span>
-            </div>
+
 
             <form onSubmit={handleSubmit} className="space-y-5" noValidate>
               {error && (

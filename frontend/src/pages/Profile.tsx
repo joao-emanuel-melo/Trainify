@@ -10,68 +10,7 @@ import {
 import { useAuthStore } from "../store/authStore";
 import { useLanguage } from "../contexts/LanguageContext";
 
-const completedCourses = [
-  {
-    id: "1",
-    title: "Liderança e Gestão de Equipes",
-    category: "Liderança",
-    duration: "4h 30m",
-    completedAt: "Mar 2026",
-    score: 92,
-  },
-  {
-    id: "2",
-    title: "Comunicação Assertiva",
-    category: "Soft Skills",
-    duration: "2h 15m",
-    completedAt: "Fev 2026",
-    score: 88,
-  },
-  {
-    id: "3",
-    title: "Excel Avançado para Gestores",
-    category: "Técnico",
-    duration: "3h 00m",
-    completedAt: "Jan 2026",
-    score: 95,
-  },
-];
-
-const certificates = [
-  { id: "1", title: "Liderança e Gestão de Equipes", issuedAt: "Mar 2026" },
-  { id: "2", title: "Comunicação Assertiva", issuedAt: "Fev 2026" },
-];
-
-const stats = [
-  {
-    label: "Horas Estudadas",
-    value: "47h",
-    icon: Clock,
-    color: "text-blue-500",
-    bg: "bg-blue-50 dark:bg-blue-950/30",
-  },
-  {
-    label: "Cursos Concluídos",
-    value: "3",
-    icon: BookOpen,
-    color: "text-green-500",
-    bg: "bg-green-50 dark:bg-green-950/30",
-  },
-  {
-    label: "Certificados",
-    value: "2",
-    icon: Award,
-    color: "text-yellow-500",
-    bg: "bg-yellow-50 dark:bg-yellow-950/30",
-  },
-  {
-    label: "Nota Média",
-    value: "91%",
-    icon: TrendingUp,
-    color: "text-purple-500",
-    bg: "bg-purple-50 dark:bg-purple-950/30",
-  },
-];
+import { useState, useEffect } from "react";
 
 export default function Profile() {
   const { user } = useAuthStore();
@@ -85,6 +24,76 @@ export default function Profile() {
         .join("")
         .toUpperCase()
     : "U";
+
+  const [completedCourses, setCompletedCourses] = useState<any[]>([]);
+  const [certificates, setCertificates] = useState<any[]>([]);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    const fetchProfileData = async () => {
+      try {
+        const { default: api } = await import("../services/api");
+        // Get user enrollments to find completed courses
+        const enrollsRes = await api.get("/enrollments");
+        const completed = enrollsRes.data.filter((e: any) => e.status === "COMPLETED").map((e: any) => ({
+          id: e.id,
+          title: e.courseTitle || "Curso sem Título",
+          category: "Liderança",
+          duration: "4h 00m",
+          completedAt: new Date(e.lastAccessedAt || Date.now()).toLocaleDateString(),
+          score: e.score || 100,
+        }));
+        setCompletedCourses(completed);
+
+        // Get user certifications
+        const certsRes = await api.get("/certifications");
+        setCertificates(certsRes.data.map((c: any) => ({
+          id: c.id,
+          title: c.courseTitle || "Certificado",
+          issuedAt: new Date(c.issuedAt).toLocaleDateString(),
+        })));
+
+      } catch (err) {
+        console.error("Error loading profile data", err);
+      } finally {
+        setLoading(false);
+      }
+    };
+    fetchProfileData();
+  }, []);
+
+  const stats = [
+    {
+      label: "Horas Estudadas",
+      value: `${completedCourses.length * 4}h`,
+      icon: Clock,
+      color: "text-blue-500",
+      bg: "bg-blue-50 dark:bg-blue-950/30",
+    },
+    {
+      label: "Cursos Concluídos",
+      value: completedCourses.length.toString(),
+      icon: BookOpen,
+      color: "text-green-500",
+      bg: "bg-green-50 dark:bg-green-950/30",
+    },
+    {
+      label: "Certificados",
+      value: certificates.length.toString(),
+      icon: Award,
+      color: "text-yellow-500",
+      bg: "bg-yellow-50 dark:bg-yellow-950/30",
+    },
+    {
+      label: "Nota Média",
+      value: completedCourses.length > 0 
+        ? `${Math.round(completedCourses.reduce((acc, c) => acc + c.score, 0) / completedCourses.length)}%` 
+        : "0%",
+      icon: TrendingUp,
+      color: "text-purple-500",
+      bg: "bg-purple-50 dark:bg-purple-950/30",
+    },
+  ];
 
   return (
     <div className="max-w-5xl mx-auto space-y-8 animate-in fade-in duration-500">

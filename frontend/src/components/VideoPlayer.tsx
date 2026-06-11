@@ -1,8 +1,10 @@
-import React, { useRef, useEffect } from 'react';
+import React, { useRef } from 'react';
+import ReactPlayer from 'react-player';
 
 interface VideoPlayerProps {
   videoUrl: string;
   subtitlesUrl?: string;
+  initialTime?: number;
   onProgress?: (currentTime: number) => void;
   onEnded?: () => void;
   className?: string;
@@ -11,58 +13,54 @@ interface VideoPlayerProps {
 export const VideoPlayer: React.FC<VideoPlayerProps> = ({ 
   videoUrl, 
   subtitlesUrl, 
+  initialTime = 0,
   onProgress, 
   onEnded,
   className = ""
 }) => {
-  const videoRef = useRef<HTMLVideoElement>(null);
+  const playerRef = useRef<ReactPlayer>(null);
 
-  useEffect(() => {
-    const video = videoRef.current;
-    if (!video) return;
+  const handleProgress = (state: { playedSeconds: number }) => {
+    if (onProgress) {
+      onProgress(Math.floor(state.playedSeconds));
+    }
+  };
 
-    const handleTimeUpdate = () => {
-      if (onProgress) {
-        onProgress(Math.floor(video.currentTime));
-      }
-    };
-
-    const handleEnded = () => {
-      if (onEnded) {
-        onEnded();
-      }
-    };
-
-    video.addEventListener('timeupdate', handleTimeUpdate);
-    video.addEventListener('ended', handleEnded);
-
-    return () => {
-      video.removeEventListener('timeupdate', handleTimeUpdate);
-      video.removeEventListener('ended', handleEnded);
-    };
-  }, [onProgress, onEnded]);
+  const handleReady = () => {
+    if (initialTime > 0 && playerRef.current) {
+      playerRef.current.seekTo(initialTime, 'seconds');
+    }
+  };
 
   return (
     <div className={`relative w-full aspect-video bg-black overflow-hidden rounded-xl shadow-lg ${className}`}>
-      <video
-        ref={videoRef}
-        controls
-        controlsList="nodownload"
-        className="w-full h-full object-contain"
-        src={videoUrl}
-        crossOrigin="anonymous"
-      >
-        {subtitlesUrl && (
-          <track 
-            kind="subtitles" 
-            src={subtitlesUrl} 
-            srcLang="pt" 
-            label="Português" 
-            default 
-          />
-        )}
-        Seu navegador não suporta a tag de vídeo.
-      </video>
+      <ReactPlayer
+        ref={playerRef}
+        url={videoUrl}
+        width="100%"
+        height="100%"
+        controls={true}
+        onProgress={handleProgress}
+        onEnded={onEnded}
+        onReady={handleReady}
+        config={{
+          file: {
+            attributes: {
+              crossOrigin: "anonymous",
+              controlsList: "nodownload"
+            },
+            tracks: subtitlesUrl ? [
+              {
+                kind: 'subtitles',
+                src: subtitlesUrl,
+                srcLang: 'pt',
+                label: 'Português',
+                default: true
+              }
+            ] : []
+          }
+        }}
+      />
     </div>
   );
 };
